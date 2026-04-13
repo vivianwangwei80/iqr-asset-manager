@@ -41,7 +41,7 @@ Docker: `docker compose up` starts both PostgreSQL and the app.
 
 Core entities: **Project**, **Hardware**, **Software** (with **SoftwareVersion**). These are linked via junction tables: `ProjectHardware`, `ProjectSoftware`, `HardwareSoftware`.
 
-Projects have **ProjectPhaseDocument** entries organized by phase (PROPOSAL → HARDWARE_SELECT → DEVELOPMENT → INTEGRATION → TESTING → DEPLOYMENT).
+Projects have **ProjectPhaseDocument** entries organized by phase (REQUIREMENT → EXECUTION → JOINT_TEST → DEPLOYMENT → SUMMARY).
 
 Task management: **Task** (with subtasks via self-referential `parentId`), **TaskStage** (configurable Kanban columns), **TaskDependency**, **TaskAttachment**.
 

@@ -24,7 +24,7 @@ export async function POST(request: NextRequest) {
   const parsed = batchCreateSchema.safeParse(body)
 
   if (!parsed.success) {
-    return Response.json({ error: parsed.error.flatten() }, { status: 400 })
+    return Response.json({ error: parsed.error.issues.map(i => i.message).join('; ') }, { status: 400 })
   }
 
   const { projectId, stageId, tasks } = parsed.data

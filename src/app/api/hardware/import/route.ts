@@ -83,8 +83,11 @@ export async function POST(request: NextRequest) {
   // Upsert hardware items
   let created = 0
   let updated = 0
+  let skipped = 0
+  const errors: { index: number; name: string; error: string }[] = []
 
-  for (const item of items) {
+  for (let i = 0; i < items.length; i++) {
+    const item = items[i]
     const name = `${item.brand} ${item.model}`
 
     try {
@@ -108,8 +111,9 @@ export async function POST(request: NextRequest) {
       } else {
         updated++
       }
-    } catch {
-      // skip duplicates or errors
+    } catch (err) {
+      errors.push({ index: i, name: item.brand + ' ' + item.model, error: err instanceof Error ? err.message : '未知错误' })
+      skipped++
     }
   }
 
@@ -118,6 +122,8 @@ export async function POST(request: NextRequest) {
     total: items.length,
     created,
     updated,
+    skipped,
+    errors,
     newCategories: newCats,
   })
 }

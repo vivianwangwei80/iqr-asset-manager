@@ -40,7 +40,7 @@ export async function PUT(
   const parsed = updateProjectSchema.safeParse(body)
 
   if (!parsed.success) {
-    return Response.json({ error: parsed.error.flatten() }, { status: 400 })
+    return Response.json({ error: parsed.error.issues.map(i => i.message).join('; ') }, { status: 400 })
   }
 
   const data: Record<string, unknown> = { ...parsed.data }
@@ -60,6 +60,13 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params
+  const existing = await prisma.project.findUnique({
+    where: { id },
+    include: { _count: { select: { tasks: true, hardware: true, software: true } } },
+  })
+  if (!existing) {
+    return Response.json({ error: '项目不存在' }, { status: 404 })
+  }
   await prisma.project.delete({ where: { id } })
   return Response.json({ success: true })
 }

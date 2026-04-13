@@ -8,13 +8,18 @@ export async function GET(request: NextRequest) {
   })
 
   if (withCounts) {
-    const counts = await Promise.all(
-      categories.map(async (c) => {
-        const count = await prisma.software.count({ where: { category: c.name } })
-        return { ...c, softwareCount: count }
-      })
-    )
-    return Response.json(counts)
+    const countsByCategory = await prisma.software.groupBy({
+      by: ['category'],
+      _count: { _all: true },
+    })
+    const countMap = new Map(countsByCategory.map(c => [c.category, c._count._all]))
+
+    const result = categories.map(c => ({
+      ...c,
+      softwareCount: countMap.get(c.name) || 0,
+    }))
+
+    return Response.json(result)
   }
 
   return Response.json(categories)
@@ -43,12 +48,13 @@ export async function PATCH(request: NextRequest) {
   if (!category) return Response.json({ error: '分类不存在' }, { status: 404 })
 
   const oldName = category.name
-  const updated = await prisma.softwareCategory.update({ where: { id }, data: { name: name.trim() } })
-
-  // Update all software using the old category name
-  if (oldName !== name.trim()) {
-    await prisma.software.updateMany({ where: { category: oldName }, data: { category: name.trim() } })
-  }
+  const updated = await prisma.$transaction(async (tx) => {
+    const result = await tx.softwareCategory.update({ where: { id }, data: { name: name.trim() } })
+    if (oldName !== name.trim()) {
+      await tx.software.updateMany({ where: { category: oldName }, data: { category: name.trim() } })
+    }
+    return result
+  })
 
   return Response.json(updated)
 }

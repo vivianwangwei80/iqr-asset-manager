@@ -21,6 +21,12 @@ export async function POST(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params
+
+  const project = await prisma.project.findUnique({ where: { id } })
+  if (!project) {
+    return Response.json({ error: '项目不存在' }, { status: 404 })
+  }
+
   const body = await request.json()
 
   // Try batch format first
@@ -54,7 +60,7 @@ export async function POST(
   // Fallback to single format
   const parsed = attachHardwareSchema.safeParse(body)
   if (!parsed.success) {
-    return Response.json({ error: parsed.error.flatten() }, { status: 400 })
+    return Response.json({ error: parsed.error.issues.map(i => i.message).join('; ') }, { status: 400 })
   }
 
   const item = await prisma.projectHardware.create({

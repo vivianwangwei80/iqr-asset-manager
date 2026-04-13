@@ -149,6 +149,7 @@ model HardwareDocument {
 
   hardware Hardware @relation(fields: [hardwareId], references: [id], onDelete: Cascade)
 
+  @@index([hardwareId])
   @@map("hardware_documents")
 }
 
@@ -167,6 +168,7 @@ model HardwareDriver {
 
   hardware Hardware @relation(fields: [hardwareId], references: [id], onDelete: Cascade)
 
+  @@index([hardwareId])
   @@map("hardware_drivers")
 }
 
@@ -214,6 +216,7 @@ model SoftwareVersion {
   projectLinks  ProjectSoftware[]
 
   @@unique([softwareId, version])
+  @@index([softwareId])
   @@map("software_versions")
 }
 
@@ -230,6 +233,7 @@ model SoftwareDocument {
 
   software Software @relation(fields: [softwareId], references: [id], onDelete: Cascade)
 
+  @@index([softwareId])
   @@map("software_documents")
 }
 
@@ -248,6 +252,7 @@ model ProjectHardware {
   hardware Hardware @relation(fields: [hardwareId], references: [id], onDelete: Cascade)
 
   @@unique([projectId, hardwareId])
+  @@index([hardwareId])
   @@map("project_hardware")
 }
 
@@ -261,9 +266,10 @@ model ProjectSoftware {
 
   project         Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
   software        Software         @relation(fields: [softwareId], references: [id], onDelete: Restrict)
-  softwareVersion SoftwareVersion? @relation(fields: [softwareVersionId], references: [id])
+  softwareVersion SoftwareVersion? @relation(fields: [softwareVersionId], references: [id], onDelete: SetNull)
 
   @@unique([projectId, softwareId, softwareVersionId])
+  @@index([softwareId])
   @@map("project_software")
 }
 
@@ -279,6 +285,7 @@ model HardwareSoftware {
   softwareVersion SoftwareVersion @relation(fields: [softwareVersionId], references: [id], onDelete: Cascade)
 
   @@unique([hardwareId, softwareVersionId])
+  @@index([softwareVersionId])
   @@map("hardware_software")
 }
 
@@ -322,7 +329,7 @@ model Task {
   updatedAt   DateTime     @updatedAt @map("updated_at")
 
   project      Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  stage        TaskStage        @relation(fields: [stageId], references: [id])
+  stage        TaskStage        @relation(fields: [stageId], references: [id], onDelete: Restrict)
   parent       Task?            @relation("TaskSubtasks", fields: [parentId], references: [id], onDelete: Cascade)
   children     Task[]           @relation("TaskSubtasks")
   predecessors TaskDependency[] @relation("TaskSuccessor")
@@ -359,6 +366,7 @@ model TaskAttachment {
   task     Task                  @relation(fields: [taskId], references: [id], onDelete: Cascade)
   document ProjectPhaseDocument? @relation(fields: [documentId], references: [id], onDelete: SetNull)
 
+  @@index([documentId])
   @@map("task_attachments")
 }
 
@@ -417,5 +425,6 @@ model PersonalWeeklyReport {
   updatedAt      DateTime @updatedAt @map("updated_at")
 
   @@unique([weekStart, engineerName])
+  @@index([engineerName])
   @@map("personal_weekly_reports")
 }

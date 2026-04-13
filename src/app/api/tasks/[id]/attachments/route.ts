@@ -6,6 +6,12 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params
+
+  const task = await prisma.task.findUnique({ where: { id } })
+  if (!task) {
+    return Response.json({ error: '任务不存在' }, { status: 404 })
+  }
+
   const attachments = await prisma.taskAttachment.findMany({
     where: { taskId: id },
     orderBy: { createdAt: 'desc' },

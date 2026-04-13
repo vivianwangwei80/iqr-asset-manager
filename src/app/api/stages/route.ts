@@ -42,7 +42,7 @@ export async function POST(request: NextRequest) {
   const parsed = createStageSchema.safeParse(body)
 
   if (!parsed.success) {
-    return Response.json({ error: parsed.error.flatten() }, { status: 400 })
+    return Response.json({ error: parsed.error.issues.map(i => i.message).join('; ') }, { status: 400 })
   }
 
   // Get max sortOrder
@@ -90,7 +90,7 @@ export async function PUT(request: NextRequest) {
 
   const parsed = updateStageSchema.safeParse(data)
   if (!parsed.success) {
-    return Response.json({ error: parsed.error.flatten() }, { status: 400 })
+    return Response.json({ error: parsed.error.issues.map(i => i.message).join('; ') }, { status: 400 })
   }
 
   const stage = await prisma.taskStage.update({
@@ -102,11 +102,12 @@ export async function PUT(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
-  const { id } = await request.json()
-
-  if (!id) {
-    return Response.json({ error: '缺少 id' }, { status: 400 })
+  const body = await request.json()
+  const parsed = z.object({ id: z.string().min(1) }).safeParse(body)
+  if (!parsed.success) {
+    return Response.json({ error: '缺少有效ID' }, { status: 400 })
   }
+  const { id } = parsed.data
 
   // Check if stage has tasks
   const count = await prisma.task.count({ where: { stageId: id } })

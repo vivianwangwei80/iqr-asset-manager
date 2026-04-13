@@ -1,5 +1,6 @@
 import { NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { z } from 'zod'
 
 export async function GET(
   request: NextRequest,
@@ -56,11 +57,11 @@ export async function DELETE(
 ) {
   const { id: hardwareId } = await params
   const body = await request.json()
-  const driverId = body?.id
-
-  if (!driverId) {
-    return Response.json({ error: '缺少驱动ID' }, { status: 400 })
+  const parsed = z.object({ id: z.string().min(1) }).safeParse(body)
+  if (!parsed.success) {
+    return Response.json({ error: '缺少有效ID' }, { status: 400 })
   }
+  const driverId = parsed.data.id
 
   const driver = await prisma.hardwareDriver.findUnique({ where: { id: driverId } })
   if (!driver || driver.hardwareId !== hardwareId) {

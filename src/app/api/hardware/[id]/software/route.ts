@@ -26,7 +26,7 @@ export async function POST(
   const parsed = linkHardwareSoftwareSchema.safeParse(body)
 
   if (!parsed.success) {
-    return Response.json({ error: parsed.error.flatten() }, { status: 400 })
+    return Response.json({ error: parsed.error.issues.map(i => i.message).join('; ') }, { status: 400 })
   }
 
   const link = await prisma.hardwareSoftware.create({

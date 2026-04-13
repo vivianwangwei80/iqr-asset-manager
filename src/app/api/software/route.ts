@@ -8,6 +8,7 @@ export async function GET(request: NextRequest) {
   const category = searchParams.get('category')
   const page = parseInt(searchParams.get('page') || '1')
   const limit = parseInt(searchParams.get('limit') || '20')
+  const safeLimit = Math.min(Math.max(limit, 1), 100)
 
   const where: Record<string, unknown> = {}
 
@@ -31,8 +32,8 @@ export async function GET(request: NextRequest) {
     prisma.software.findMany({
       where,
       orderBy: { updatedAt: 'desc' },
-      skip: (page - 1) * limit,
-      take: limit,
+      skip: (page - 1) * safeLimit,
+      take: safeLimit,
       include: {
         versions: { orderBy: { createdAt: 'desc' } },
         _count: { select: { projects: true } },
@@ -41,7 +42,7 @@ export async function GET(request: NextRequest) {
     prisma.software.count({ where }),
   ])
 
-  return Response.json({ data: items, total, page, limit })
+  return Response.json({ data: items, total, page, limit: safeLimit })
 }
 
 export async function POST(request: NextRequest) {
@@ -49,7 +50,7 @@ export async function POST(request: NextRequest) {
   const parsed = createSoftwareSchema.safeParse(body)
 
   if (!parsed.success) {
-    return Response.json({ error: parsed.error.flatten() }, { status: 400 })
+    return Response.json({ error: parsed.error.issues.map(i => i.message).join('; ') }, { status: 400 })
   }
 
   const software = await prisma.software.create({ data: parsed.data })

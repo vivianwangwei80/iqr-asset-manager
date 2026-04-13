@@ -191,27 +191,27 @@ async function main() {
   // Create phase documents for project 1
   await prisma.projectPhaseDocument.createMany({
     data: [
-      { projectId: project1.id, phase: 'PROPOSAL', title: '焊接机器人V3 方案设计书', docmostUrl: 'http://iquotient.xyz:10457/s/lab/p/welder-v3-proposal', sortOrder: 0 },
-      { projectId: project1.id, phase: 'PROPOSAL', title: 'XX汽车需求分析', docmostUrl: 'http://iquotient.xyz:10457/s/lab/p/xx-auto-requirements', sortOrder: 1 },
-      { projectId: project1.id, phase: 'PROPOSAL', title: '可行性分析报告', docmostUrl: 'http://iquotient.xyz:10457/s/lab/p/welder-v3-feasibility', sortOrder: 2 },
-      { projectId: project1.id, phase: 'HARDWARE_SELECT', title: '激光雷达选型对比', docmostUrl: 'http://iquotient.xyz:10457/s/lab/p/lidar-comparison', sortOrder: 0 },
-      { projectId: project1.id, phase: 'HARDWARE_SELECT', title: 'PLC 选型报告', docmostUrl: 'http://iquotient.xyz:10457/s/lab/p/plc-selection', sortOrder: 1 },
-      { projectId: project1.id, phase: 'DEVELOPMENT', title: '焊缝跟踪算法设计', docmostUrl: 'http://iquotient.xyz:10457/s/lab/p/seam-tracking-design', sortOrder: 0 },
-      { projectId: project1.id, phase: 'DEVELOPMENT', title: '运动控制接口文档', docmostUrl: 'http://iquotient.xyz:10457/s/lab/p/motion-api-doc', sortOrder: 1 },
-      { projectId: project1.id, phase: 'INTEGRATION', title: '系统联调方案', docmostUrl: 'http://iquotient.xyz:10457/s/lab/p/integration-plan', sortOrder: 0 },
-      { projectId: project1.id, phase: 'TESTING', title: '测试方案', docmostUrl: 'http://iquotient.xyz:10457/s/lab/p/test-plan-welder-v3', sortOrder: 0 },
-      { projectId: project1.id, phase: 'TESTING', title: '测试报告 v2', docmostUrl: 'http://iquotient.xyz:10457/s/lab/p/test-report-v2', sortOrder: 1 },
+      { projectId: project1.id, phase: 'REQUIREMENT', title: '焊接机器人V3 方案设计书', docmostUrl: 'http://iquotient.xyz:10457/s/lab/p/welder-v3-proposal', sortOrder: 0 },
+      { projectId: project1.id, phase: 'REQUIREMENT', title: 'XX汽车需求分析', docmostUrl: 'http://iquotient.xyz:10457/s/lab/p/xx-auto-requirements', sortOrder: 1 },
+      { projectId: project1.id, phase: 'REQUIREMENT', title: '可行性分析报告', docmostUrl: 'http://iquotient.xyz:10457/s/lab/p/welder-v3-feasibility', sortOrder: 2 },
+      { projectId: project1.id, phase: 'REQUIREMENT', title: '激光雷达选型对比', docmostUrl: 'http://iquotient.xyz:10457/s/lab/p/lidar-comparison', sortOrder: 3 },
+      { projectId: project1.id, phase: 'REQUIREMENT', title: 'PLC 选型报告', docmostUrl: 'http://iquotient.xyz:10457/s/lab/p/plc-selection', sortOrder: 4 },
+      { projectId: project1.id, phase: 'EXECUTION', title: '焊缝跟踪算法设计', docmostUrl: 'http://iquotient.xyz:10457/s/lab/p/seam-tracking-design', sortOrder: 0 },
+      { projectId: project1.id, phase: 'EXECUTION', title: '运动控制接口文档', docmostUrl: 'http://iquotient.xyz:10457/s/lab/p/motion-api-doc', sortOrder: 1 },
+      { projectId: project1.id, phase: 'JOINT_TEST', title: '系统联调方案', docmostUrl: 'http://iquotient.xyz:10457/s/lab/p/integration-plan', sortOrder: 0 },
+      { projectId: project1.id, phase: 'JOINT_TEST', title: '测试方案', docmostUrl: 'http://iquotient.xyz:10457/s/lab/p/test-plan-welder-v3', sortOrder: 1 },
+      { projectId: project1.id, phase: 'JOINT_TEST', title: '测试报告 v2', docmostUrl: 'http://iquotient.xyz:10457/s/lab/p/test-report-v2', sortOrder: 2 },
     ],
   })
 
   // Create phase documents for project 2
   await prisma.projectPhaseDocument.createMany({
     data: [
-      { projectId: project2.id, phase: 'PROPOSAL', title: '搬运机器人V2 方案书', docmostUrl: 'http://iquotient.xyz:10457/s/lab/p/carrier-v2-proposal', sortOrder: 0 },
-      { projectId: project2.id, phase: 'HARDWARE_SELECT', title: '深度相机选型', docmostUrl: 'http://iquotient.xyz:10457/s/lab/p/depth-camera-select', sortOrder: 0 },
-      { projectId: project2.id, phase: 'DEVELOPMENT', title: '视觉导航算法设计', docmostUrl: 'http://iquotient.xyz:10457/s/lab/p/visual-nav-design', sortOrder: 0 },
-      { projectId: project2.id, phase: 'TESTING', title: '集成测试报告', docmostUrl: 'http://iquotient.xyz:10457/s/lab/p/carrier-integration-test', sortOrder: 0 },
-      { projectId: project2.id, phase: 'TESTING', title: '验收测试报告', docmostUrl: 'http://iquotient.xyz:10457/s/lab/p/carrier-acceptance-test', sortOrder: 1 },
+      { projectId: project2.id, phase: 'REQUIREMENT', title: '搬运机器人V2 方案书', docmostUrl: 'http://iquotient.xyz:10457/s/lab/p/carrier-v2-proposal', sortOrder: 0 },
+      { projectId: project2.id, phase: 'REQUIREMENT', title: '深度相机选型', docmostUrl: 'http://iquotient.xyz:10457/s/lab/p/depth-camera-select', sortOrder: 1 },
+      { projectId: project2.id, phase: 'EXECUTION', title: '视觉导航算法设计', docmostUrl: 'http://iquotient.xyz:10457/s/lab/p/visual-nav-design', sortOrder: 0 },
+      { projectId: project2.id, phase: 'JOINT_TEST', title: '集成测试报告', docmostUrl: 'http://iquotient.xyz:10457/s/lab/p/carrier-integration-test', sortOrder: 0 },
+      { projectId: project2.id, phase: 'JOINT_TEST', title: '验收测试报告', docmostUrl: 'http://iquotient.xyz:10457/s/lab/p/carrier-acceptance-test', sortOrder: 1 },
       { projectId: project2.id, phase: 'DEPLOYMENT', title: '部署手册', docmostUrl: 'http://iquotient.xyz:10457/s/lab/p/carrier-deploy-manual', sortOrder: 0 },
     ],
   })
@@ -219,9 +219,9 @@ async function main() {
   // Create phase documents for project 3
   await prisma.projectPhaseDocument.createMany({
     data: [
-      { projectId: project3.id, phase: 'PROPOSAL', title: '喷涂机器人方案设计', docmostUrl: 'http://iquotient.xyz:10457/s/lab/p/spray-proposal', sortOrder: 0 },
-      { projectId: project3.id, phase: 'HARDWARE_SELECT', title: '喷枪选型报告', docmostUrl: 'http://iquotient.xyz:10457/s/lab/p/spray-gun-select', sortOrder: 0 },
-      { projectId: project3.id, phase: 'DEVELOPMENT', title: '喷涂路径规划', docmostUrl: 'http://iquotient.xyz:10457/s/lab/p/spray-path-planning', sortOrder: 0 },
+      { projectId: project3.id, phase: 'REQUIREMENT', title: '喷涂机器人方案设计', docmostUrl: 'http://iquotient.xyz:10457/s/lab/p/spray-proposal', sortOrder: 0 },
+      { projectId: project3.id, phase: 'REQUIREMENT', title: '喷枪选型报告', docmostUrl: 'http://iquotient.xyz:10457/s/lab/p/spray-gun-select', sortOrder: 1 },
+      { projectId: project3.id, phase: 'EXECUTION', title: '喷涂路径规划', docmostUrl: 'http://iquotient.xyz:10457/s/lab/p/spray-path-planning', sortOrder: 0 },
     ],
   })
 

@@ -7,6 +7,12 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params
+
+  const project = await prisma.project.findUnique({ where: { id } })
+  if (!project) {
+    return Response.json({ error: '项目不存在' }, { status: 404 })
+  }
+
   const phase = request.nextUrl.searchParams.get('phase')
 
   const where: Record<string, unknown> = { projectId: id }
@@ -25,11 +31,17 @@ export async function POST(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params
+
+  const project = await prisma.project.findUnique({ where: { id } })
+  if (!project) {
+    return Response.json({ error: '项目不存在' }, { status: 404 })
+  }
+
   const body = await request.json()
   const parsed = createDocumentSchema.safeParse(body)
 
   if (!parsed.success) {
-    return Response.json({ error: parsed.error.flatten() }, { status: 400 })
+    return Response.json({ error: parsed.error.issues.map(i => i.message).join('; ') }, { status: 400 })
   }
 
   const document = await prisma.projectPhaseDocument.create({
@@ -47,6 +59,12 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id: projectId } = await params
+
+  const project = await prisma.project.findUnique({ where: { id: projectId } })
+  if (!project) {
+    return Response.json({ error: '项目不存在' }, { status: 404 })
+  }
+
   const body = await request.json()
   const docId = body?.id
 

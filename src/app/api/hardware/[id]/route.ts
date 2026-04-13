@@ -38,7 +38,7 @@ export async function PUT(
   const parsed = updateHardwareSchema.safeParse(body)
 
   if (!parsed.success) {
-    return Response.json({ error: parsed.error.flatten() }, { status: 400 })
+    return Response.json({ error: parsed.error.issues.map(i => i.message).join('; ') }, { status: 400 })
   }
 
   const hardware = await prisma.hardware.update({ where: { id }, data: parsed.data })
@@ -50,6 +50,13 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params
+  const existing = await prisma.hardware.findUnique({
+    where: { id },
+    include: { _count: { select: { projects: true, softwareLinks: true } } },
+  })
+  if (!existing) {
+    return Response.json({ error: '硬件不存在' }, { status: 404 })
+  }
   await prisma.hardware.delete({ where: { id } })
   return Response.json({ success: true })
 }

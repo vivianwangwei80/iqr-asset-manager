@@ -43,7 +43,7 @@ export async function PATCH(
   const parsed = updateTaskSchema.safeParse(body)
 
   if (!parsed.success) {
-    return Response.json({ error: parsed.error.flatten() }, { status: 400 })
+    return Response.json({ error: parsed.error.issues.map(i => i.message).join('; ') }, { status: 400 })
   }
 
   const task = await prisma.task.update({
@@ -63,6 +63,10 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params
+  const existing = await prisma.task.findUnique({ where: { id } })
+  if (!existing) {
+    return Response.json({ error: '任务不存在' }, { status: 404 })
+  }
   await prisma.task.delete({ where: { id } })
   return Response.json({ success: true })
 }

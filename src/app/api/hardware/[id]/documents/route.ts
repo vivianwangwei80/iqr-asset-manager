@@ -1,5 +1,6 @@
 import { NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { z } from 'zod'
 
 export async function GET(
   request: NextRequest,
@@ -54,11 +55,11 @@ export async function DELETE(
 ) {
   const { id: hardwareId } = await params
   const body = await request.json()
-  const docId = body?.id
-
-  if (!docId) {
-    return Response.json({ error: '缺少文档ID' }, { status: 400 })
+  const parsed = z.object({ id: z.string().min(1) }).safeParse(body)
+  if (!parsed.success) {
+    return Response.json({ error: '缺少有效ID' }, { status: 400 })
   }
+  const docId = parsed.data.id
 
   const doc = await prisma.hardwareDocument.findUnique({ where: { id: docId } })
   if (!doc || doc.hardwareId !== hardwareId) {
