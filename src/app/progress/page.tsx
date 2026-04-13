@@ -1191,7 +1191,7 @@ export default function ProgressPage() {
             ) : (
               <>
                 <Form.Item name="projectNumber" label="项目编号" rules={[{ required: true }]}>
-                  <Input placeholder="例如: IQR-2026-001" />
+                  <Input placeholder="例如: 2026-001" />
                 </Form.Item>
                 <Form.Item name="name" label="项目名称" rules={[{ required: true }]}>
                   <Input placeholder="项目名称" />

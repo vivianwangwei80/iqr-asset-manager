@@ -276,7 +276,7 @@ export default function SoftwarePage() {
         <Form form={form} layout="vertical" onFinish={handleCreate}
           initialValues={selectedCategory ? { category: selectedCategory } : undefined}>
           <Form.Item name="name" label="软件名称" rules={[{ required: true }]}>
-            <Input placeholder="例如: IQR-Welder-Control" />
+            <Input placeholder="例如: Welder-Control" />
           </Form.Item>
           <Form.Item name="category" label="分类" rules={[{ required: true, message: '请选择分类' }]}>
             <Select placeholder="请选择分类" options={categories.map(c => ({ value: c.name, label: c.name }))} />

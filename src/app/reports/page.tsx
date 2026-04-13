@@ -911,7 +911,7 @@ export default function ReportsPage() {
           <Card style={{ marginBottom: 20 }}>
             <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
               <span style={{ fontWeight: 600, whiteSpace: 'nowrap' }}><SearchOutlined /> 输入项目编号：</span>
-              <Input placeholder="例如：IQR-2025-042" value={projectNumber}
+              <Input placeholder="例如：2025-042" value={projectNumber}
                 onChange={(e) => setProjectNumber(e.target.value)} onPressEnter={searchProjectHistory}
                 style={{ maxWidth: 300 }} allowClear />
               <Button type="primary" icon={<SearchOutlined />} onClick={searchProjectHistory} loading={historyLoading}>查询</Button>

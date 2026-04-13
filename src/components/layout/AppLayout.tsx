@@ -12,13 +12,15 @@ import {
   UserOutlined,
   LogoutOutlined,
   TeamOutlined,
+  MenuFoldOutlined,
+  MenuUnfoldOutlined,
 } from '@ant-design/icons'
 import { useRouter, usePathname } from 'next/navigation'
 import { PHASE_LABELS } from '@/lib/constants'
 import { useAuth } from '@/lib/auth-context'
 import type { Phase } from '@/generated/prisma/enums'
 
-const { Header, Content } = Layout
+const { Header, Sider, Content } = Layout
 
 const ROLE_LABELS: Record<string, string> = {
   ADMIN: '管理员',
@@ -36,6 +38,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
   const { user, isAdmin } = useAuth()
   const [searchValue, setSearchValue] = useState('')
+  const [collapsed, setCollapsed] = useState(false)
 
   const getSelectedKey = () => {
     if (pathname.startsWith('/admin')) return 'admin'
@@ -80,37 +83,77 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
   return (
     <Layout style={{ minHeight: '100vh' }}>
-      <Header style={{ display: 'flex', alignItems: 'center', padding: '0 24px', background: '#001529' }}>
-        <div
-          style={{ color: '#fff', fontSize: '18px', fontWeight: 'bold', marginRight: '40px', cursor: 'pointer', whiteSpace: 'nowrap' }}
-          onClick={() => router.push('/projects')}
-        >
-          IQR 项目共享平台
+      <Sider
+        theme="light"
+        collapsible
+        collapsed={collapsed}
+        onCollapse={setCollapsed}
+        width={200}
+        style={{ background: '#eae7e1', borderRight: '1px solid #c8c4bc' }}
+      >
+        <div style={{ padding: collapsed ? '16px 8px 8px' : '16px 16px 8px', textAlign: 'center', cursor: 'pointer' }} onClick={() => router.push('/projects')}>
+          <img src="/logo.png" alt="Logo" style={{ height: 36 }} />
+          {!collapsed && (
+            <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 11, color: '#6a6a66', marginTop: 4, letterSpacing: '0.05em' }}>项目共享平台</div>
+          )}
         </div>
         <Menu
-          theme="dark" mode="horizontal" selectedKeys={[getSelectedKey()]} items={menuItems}
+          theme="light"
+          mode="inline"
+          selectedKeys={[getSelectedKey()]}
+          items={menuItems}
           onClick={({ key }) => { if (key.startsWith('/phases/')) router.push(key) }}
-          style={{ flex: 1, minWidth: 0 }}
+          style={{
+            background: '#eae7e1',
+            color: '#6a6a66',
+            borderRight: 'none',
+          }}
         />
-        <Input.Search
-          placeholder="搜索项目..."
-          value={searchValue}
-          onChange={(e) => setSearchValue(e.target.value)}
-          onSearch={handleSearch}
-          style={{ width: 200, marginLeft: 16 }}
-          allowClear
-        />
-        {user && (
-          <Dropdown menu={{ items: userMenuItems }} placement="bottomRight">
-            <Button type="text" icon={<UserOutlined />} style={{ color: '#fff', marginLeft: 12 }}>
-              {user.name}
-            </Button>
-          </Dropdown>
-        )}
-      </Header>
-      <Content style={{ padding: '24px', background: '#f5f5f5' }}>
-        <div style={{ maxWidth: 1400, margin: '0 auto' }}>{children}</div>
-      </Content>
+        <style>{`
+          .ant-layout-sider-trigger { background: #ddd9d1 !important; color: #6a6a66 !important; }
+          .ant-menu-light .ant-menu-item-selected { background: #dde6f0 !important; color: #2266aa !important; }
+          .ant-menu-light .ant-menu-item:hover { background: #dde6f0 !important; }
+          .ant-menu-light .ant-menu-submenu-selected > .ant-menu-submenu-title { color: #2266aa !important; }
+        `}</style>
+      </Sider>
+      <Layout>
+        <Header style={{
+          display: 'flex',
+          alignItems: 'center',
+          padding: '0 24px',
+          background: '#eae7e1',
+          borderBottom: '1px solid #c8c4bc',
+          height: 48,
+          lineHeight: '48px',
+        }}>
+          <Button
+            type="text"
+            icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
+            onClick={() => setCollapsed(!collapsed)}
+            style={{ fontSize: 16, color: '#6a6a66', marginRight: 16 }}
+          />
+          <div style={{ flex: 1 }} />
+          <Input.Search
+            placeholder="搜索项目..."
+            value={searchValue}
+            onChange={(e) => setSearchValue(e.target.value)}
+            onSearch={handleSearch}
+            style={{ width: 200 }}
+            styles={{ input: { background: '#f4f1ec', border: '1px solid #c8c4bc' } }}
+            allowClear
+          />
+          {user && (
+            <Dropdown menu={{ items: userMenuItems }} placement="bottomRight">
+              <Button type="text" icon={<UserOutlined />} style={{ color: '#2a2a28', marginLeft: 12 }}>
+                {user.name}
+              </Button>
+            </Dropdown>
+          )}
+        </Header>
+        <Content style={{ padding: '24px', background: '#f4f1ec' }}>
+          <div style={{ maxWidth: 1400, margin: '0 auto' }}>{children}</div>
+        </Content>
+      </Layout>
     </Layout>
   )
 }

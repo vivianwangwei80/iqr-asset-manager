@@ -284,7 +284,7 @@ function ProjectsPage() {
       >
         <Form form={form} layout="vertical" onFinish={handleCreate}>
           <Form.Item name="projectNumber" label="项目编号" rules={[{ required: true, message: '请输入项目编号' }]}>
-            <Input placeholder="例如: IQR-2025-042" />
+            <Input placeholder="例如: 2025-042" />
           </Form.Item>
           <Form.Item name="name" label="项目名称" rules={[{ required: true, message: '请输入项目名称' }]}>
             <Input placeholder="例如: 焊接机器人 V3" />

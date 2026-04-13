@@ -3,7 +3,7 @@ import { prisma } from '@/lib/prisma'
 
 /**
  * GET /api/reports — List all weekly reports
- * Query params: ?projectNumber=IQR-2025-042 (optional, filter by project)
+ * Query params: ?projectNumber=2025-042 (optional, filter by project)
  */
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams

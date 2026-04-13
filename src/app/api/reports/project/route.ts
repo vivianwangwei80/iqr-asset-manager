@@ -2,7 +2,7 @@ import { NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
 
 /**
- * GET /api/reports/project?projectNumber=IQR-2025-042
+ * GET /api/reports/project?projectNumber=2025-042
  * Get all weekly report items for a specific project, for historical review.
  */
 export async function GET(request: NextRequest) {

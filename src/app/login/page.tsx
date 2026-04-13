@@ -37,17 +37,18 @@ export default function LoginPage() {
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
-      background: '#fff',
+      background: '#f4f1ec',
+      fontFamily: "'JetBrains Mono', monospace",
     }}>
-      <Card style={{ width: 400, boxShadow: '0 4px 24px rgba(0,0,0,0.08)', border: '1px solid #f0f0f0' }}>
+      <Card style={{ width: 400, borderRadius: 2, border: '1px solid #c8c4bc', boxShadow: 'none' }}>
         <div style={{ textAlign: 'center', marginBottom: 32 }}>
-          <h1 style={{ fontSize: 24, fontWeight: 700, margin: 0 }}>IQR 项目分享系统</h1>
+          <h1 style={{ fontSize: 24, fontWeight: 700, margin: 0, color: '#2266aa', fontFamily: "'JetBrains Mono', monospace" }}>项目共享平台</h1>
           <p style={{ color: '#999', margin: '8px 0 0' }}>请使用公司邮箱登录</p>
         </div>
 
         <Form layout="vertical" onFinish={handleLogin} autoComplete="off">
           <Form.Item name="email" rules={[{ required: true, message: '请输入邮箱' }, { type: 'email', message: '请输入正确的邮箱' }]}>
-            <Input prefix={<MailOutlined />} placeholder="邮箱 @iqr-robot.com" size="large" />
+            <Input prefix={<MailOutlined />} placeholder="邮箱" size="large" />
           </Form.Item>
           <Form.Item name="password" rules={[{ required: true, message: '请输入密码' }]}>
             <Input.Password prefix={<LockOutlined />} placeholder="密码" size="large" />
