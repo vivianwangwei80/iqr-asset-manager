@@ -1,0 +1,66 @@
+import { NextRequest } from 'next/server'
+import { prisma } from '@/lib/prisma'
+import { createSoftwareSchema } from '@/lib/validators'
+
+export async function GET(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const { id } = await params
+
+  const software = await prisma.software.findUnique({
+    where: { id },
+    include: {
+      versions: {
+        orderBy: { createdAt: 'desc' },
+        include: {
+          projectLinks: {
+            include: { project: true },
+          },
+          hardwareLinks: {
+            include: { hardware: true },
+          },
+        },
+      },
+      projects: {
+        include: { project: true, softwareVersion: true },
+      },
+      documents: { orderBy: { createdAt: 'desc' } },
+    },
+  })
+
+  if (!software) {
+    return Response.json({ error: '软件不存在' }, { status: 404 })
+  }
+
+  return Response.json(software)
+}
+
+export async function PUT(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const { id } = await params
+  const body = await request.json()
+  const parsed = createSoftwareSchema.partial().safeParse(body)
+
+  if (!parsed.success) {
+    return Response.json({ error: parsed.error.flatten() }, { status: 400 })
+  }
+
+  const software = await prisma.software.update({
+    where: { id },
+    data: parsed.data,
+  })
+
+  return Response.json(software)
+}
+
+export async function DELETE(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const { id } = await params
+  await prisma.software.delete({ where: { id } })
+  return Response.json({ success: true })
+}

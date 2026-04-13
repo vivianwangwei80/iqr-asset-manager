@@ -1,0 +1,421 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─── Users & Auth ───
+
+enum UserRole {
+  ADMIN
+  EDITOR
+  VIEWER
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String
+  password  String
+  role      UserRole @default(EDITOR)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("users")
+}
+
+// ─── Core Entities ───
+
+model Project {
+  id            String        @id @default(cuid())
+  projectNumber String        @unique @map("project_number")
+  name          String
+  description   String?       @db.Text
+  status        ProjectStatus @default(ACTIVE)
+  currentPhase  Phase?        @map("current_phase")
+  sortOrder     Int           @default(0) @map("sort_order")
+  clientName    String?       @map("client_name")
+  engineer      String?
+  startDate     DateTime?     @map("start_date")
+  endDate       DateTime?     @map("end_date")
+  createdAt     DateTime      @default(now()) @map("created_at")
+  updatedAt     DateTime      @updatedAt @map("updated_at")
+
+  phaseDocuments ProjectPhaseDocument[]
+  hardware       ProjectHardware[]
+  software       ProjectSoftware[]
+  tasks          Task[]
+  reportItems    WeeklyReportItem[]
+
+  @@map("projects")
+}
+
+enum ProjectStatus {
+  ACTIVE
+  COMPLETED
+  ARCHIVED
+  ON_HOLD
+}
+
+// ─── Phase Documents ───
+
+enum Phase {
+  REQUIREMENT
+  EXECUTION
+  JOINT_TEST
+  DEPLOYMENT
+  SUMMARY
+}
+
+enum DocumentType {
+  LINK
+  DOCUMENT
+  PPT
+  VIDEO
+  OTHER
+}
+
+model ProjectPhaseDocument {
+  id          String       @id @default(cuid())
+  projectId   String       @map("project_id")
+  phase       Phase
+  title       String
+  docType     DocumentType @default(LINK) @map("doc_type")
+  docmostUrl  String?      @map("docmost_url")
+  externalUrl String?      @map("external_url")
+  fileUrl     String?      @map("file_url")
+  fileName    String?      @map("file_name")
+  fileSize    Int?         @map("file_size")
+  description String?
+  sortOrder   Int          @default(0) @map("sort_order")
+  createdAt   DateTime     @default(now()) @map("created_at")
+  updatedAt   DateTime     @updatedAt @map("updated_at")
+
+  project         Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  taskAttachments TaskAttachment[]
+
+  @@index([projectId, phase])
+  @@map("project_phase_documents")
+}
+
+// ─── Hardware Catalog ───
+
+model HardwareCategory {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  color     String   @default("#1677ff")
+  sortOrder Int      @default(0) @map("sort_order")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("hardware_categories")
+}
+
+model Hardware {
+  id             String           @id @default(cuid())
+  name           String
+  brand          String
+  model          String
+  category       String
+  specifications String?          @db.Text
+  datasheetUrl   String?          @map("datasheet_url")
+  manualUrl      String?          @map("manual_url")
+  imageUrl       String?          @map("image_url")
+  notes          String?          @db.Text
+  createdAt      DateTime         @default(now()) @map("created_at")
+  updatedAt      DateTime         @updatedAt @map("updated_at")
+
+  projects      ProjectHardware[]
+  softwareLinks HardwareSoftware[]
+  documents     HardwareDocument[]
+  drivers       HardwareDriver[]
+
+  @@unique([brand, model])
+  @@map("hardware")
+}
+
+model HardwareDocument {
+  id          String   @id @default(cuid())
+  hardwareId  String   @map("hardware_id")
+  title       String
+  fileUrl     String?  @map("file_url")
+  fileName    String?  @map("file_name")
+  fileSize    Int?     @map("file_size")
+  externalUrl String?  @map("external_url")
+  uploadedBy  String   @map("uploaded_by")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  hardware Hardware @relation(fields: [hardwareId], references: [id], onDelete: Cascade)
+
+  @@map("hardware_documents")
+}
+
+model HardwareDriver {
+  id          String   @id @default(cuid())
+  hardwareId  String   @map("hardware_id")
+  name        String
+  description String?  @db.Text
+  githubUrl   String?  @map("github_url")
+  fileUrl     String?  @map("file_url")
+  fileName    String?  @map("file_name")
+  fileSize    Int?     @map("file_size")
+  version     String?
+  uploadedBy  String   @map("uploaded_by")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  hardware Hardware @relation(fields: [hardwareId], references: [id], onDelete: Cascade)
+
+  @@map("hardware_drivers")
+}
+
+// ─── Software Catalog ───
+
+model SoftwareCategory {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  color     String   @default("#1677ff")
+  sortOrder Int      @default(0) @map("sort_order")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("software_categories")
+}
+
+model Software {
+  id          String   @id @default(cuid())
+  name        String
+  category    String   @default("项目软件")
+  description String?  @db.Text
+  githubUrl   String?  @map("github_url")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  versions  SoftwareVersion[]
+  projects  ProjectSoftware[]
+  documents SoftwareDocument[]
+
+  @@map("software")
+}
+
+model SoftwareVersion {
+  id           String    @id @default(cuid())
+  softwareId   String    @map("software_id")
+  version      String
+  releaseDate  DateTime? @map("release_date")
+  releaseNotes String?   @db.Text @map("release_notes")
+  changelog    String?   @db.Text
+  updatedBy    String?   @map("updated_by")
+  githubTag    String?   @map("github_tag")
+  createdAt    DateTime  @default(now()) @map("created_at")
+
+  software      Software           @relation(fields: [softwareId], references: [id], onDelete: Cascade)
+  hardwareLinks HardwareSoftware[]
+  projectLinks  ProjectSoftware[]
+
+  @@unique([softwareId, version])
+  @@map("software_versions")
+}
+
+model SoftwareDocument {
+  id          String   @id @default(cuid())
+  softwareId  String   @map("software_id")
+  title       String
+  fileUrl     String?  @map("file_url")
+  fileName    String?  @map("file_name")
+  fileSize    Int?     @map("file_size")
+  externalUrl String?  @map("external_url")
+  uploadedBy  String   @map("uploaded_by")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  software Software @relation(fields: [softwareId], references: [id], onDelete: Cascade)
+
+  @@map("software_documents")
+}
+
+// ─── Junction Tables ───
+
+model ProjectHardware {
+  id           String    @id @default(cuid())
+  projectId    String    @map("project_id")
+  hardwareId   String    @map("hardware_id")
+  quantity     Int       @default(1)
+  notes        String?
+  purchaseDate DateTime? @map("purchase_date")
+  createdAt    DateTime  @default(now()) @map("created_at")
+
+  project  Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  hardware Hardware @relation(fields: [hardwareId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, hardwareId])
+  @@map("project_hardware")
+}
+
+model ProjectSoftware {
+  id                String           @id @default(cuid())
+  projectId         String           @map("project_id")
+  softwareId        String           @map("software_id")
+  softwareVersionId String?          @map("software_version_id")
+  notes             String?
+  createdAt         DateTime         @default(now()) @map("created_at")
+
+  project         Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  software        Software         @relation(fields: [softwareId], references: [id], onDelete: Restrict)
+  softwareVersion SoftwareVersion? @relation(fields: [softwareVersionId], references: [id])
+
+  @@unique([projectId, softwareId, softwareVersionId])
+  @@map("project_software")
+}
+
+model HardwareSoftware {
+  id                String          @id @default(cuid())
+  hardwareId        String          @map("hardware_id")
+  softwareVersionId String          @map("software_version_id")
+  compatibility     String?
+  notes             String?
+  createdAt         DateTime        @default(now()) @map("created_at")
+
+  hardware        Hardware        @relation(fields: [hardwareId], references: [id], onDelete: Cascade)
+  softwareVersion SoftwareVersion @relation(fields: [softwareVersionId], references: [id], onDelete: Cascade)
+
+  @@unique([hardwareId, softwareVersionId])
+  @@map("hardware_software")
+}
+
+// ─── Task Management (进度管理) ───
+
+enum TaskPriority {
+  URGENT
+  HIGH
+  MEDIUM
+  LOW
+}
+
+model TaskStage {
+  id        String   @id @default(cuid())
+  name      String
+  color     String   @default("#1677ff")
+  sortOrder Int      @default(0) @map("sort_order")
+  isFinal   Boolean  @default(false) @map("is_final")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  tasks Task[]
+
+  @@map("task_stages")
+}
+
+model Task {
+  id          String       @id @default(cuid())
+  projectId   String       @map("project_id")
+  parentId    String?      @map("parent_id")
+  stageId     String       @map("stage_id")
+  title       String
+  description String?      @db.Text
+  priority    TaskPriority @default(MEDIUM)
+  assignee    String?
+  progress    Int          @default(0)
+  startDate   DateTime?    @map("start_date")
+  endDate     DateTime?    @map("end_date")
+  sortOrder   Int          @default(0) @map("sort_order")
+  createdAt   DateTime     @default(now()) @map("created_at")
+  updatedAt   DateTime     @updatedAt @map("updated_at")
+
+  project      Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  stage        TaskStage        @relation(fields: [stageId], references: [id])
+  parent       Task?            @relation("TaskSubtasks", fields: [parentId], references: [id], onDelete: Cascade)
+  children     Task[]           @relation("TaskSubtasks")
+  predecessors TaskDependency[] @relation("TaskSuccessor")
+  successors   TaskDependency[] @relation("TaskPredecessor")
+  attachments  TaskAttachment[]
+
+  @@index([projectId, stageId])
+  @@index([parentId])
+  @@map("tasks")
+}
+
+model TaskDependency {
+  id            String   @id @default(cuid())
+  predecessorId String   @map("predecessor_id")
+  successorId   String   @map("successor_id")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  predecessor Task @relation("TaskPredecessor", fields: [predecessorId], references: [id], onDelete: Cascade)
+  successor   Task @relation("TaskSuccessor", fields: [successorId], references: [id], onDelete: Cascade)
+
+  @@unique([predecessorId, successorId])
+  @@map("task_dependencies")
+}
+
+model TaskAttachment {
+  id         String   @id @default(cuid())
+  taskId     String   @map("task_id")
+  documentId String?  @map("document_id")
+  fileUrl    String   @map("file_url")
+  fileName   String   @map("file_name")
+  fileSize   Int?     @map("file_size")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  task     Task                  @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  document ProjectPhaseDocument? @relation(fields: [documentId], references: [id], onDelete: SetNull)
+
+  @@map("task_attachments")
+}
+
+// ─── Weekly Reports (周报) ───
+
+enum RiskLevel {
+  NORMAL
+  WARNING
+  CRITICAL
+}
+
+model WeeklyReport {
+  id          String   @id @default(cuid())
+  weekStart   DateTime @map("week_start")
+  weekEnd     DateTime @map("week_end")
+  notes       String?  @db.Text
+  generatedAt DateTime @default(now()) @map("generated_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  items WeeklyReportItem[]
+
+  @@unique([weekStart])
+  @@map("weekly_reports")
+}
+
+model WeeklyReportItem {
+  id           String    @id @default(cuid())
+  reportId     String    @map("report_id")
+  projectId    String?   @map("project_id")
+  projectName  String?   @map("project_name")
+  currentWork  String    @db.Text @map("current_work")
+  nextWeekPlan String    @db.Text @map("next_week_plan")
+  riskLevel    RiskLevel @default(NORMAL) @map("risk_level")
+  riskNotes    String?   @db.Text @map("risk_notes")
+  statsJson    String?   @db.Text @map("stats_json")
+
+  report  WeeklyReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  project Project?     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([reportId])
+  @@index([projectId])
+  @@map("weekly_report_items")
+}
+
+// ─── Personal Weekly Reports (个人周报) ───
+
+model PersonalWeeklyReport {
+  id             String   @id @default(cuid())
+  weekStart      DateTime @map("week_start")
+  weekEnd        DateTime @map("week_end")
+  engineerName   String   @map("engineer_name")
+  lastWeekReview String   @db.Text @map("last_week_review")
+  thisWeekPlan   String   @db.Text @map("this_week_plan")
+  notes          String?  @db.Text
+  generatedAt    DateTime @default(now()) @map("generated_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  @@unique([weekStart, engineerName])
+  @@map("personal_weekly_reports")
+}
