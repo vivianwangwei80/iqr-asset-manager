@@ -12,8 +12,6 @@ import {
   UserOutlined,
   LogoutOutlined,
   TeamOutlined,
-  MenuFoldOutlined,
-  MenuUnfoldOutlined,
 } from '@ant-design/icons'
 import { useRouter, usePathname } from 'next/navigation'
 import { PHASE_LABELS } from '@/lib/constants'
@@ -91,10 +89,22 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         width={200}
         style={{ background: '#eae7e1', borderRight: '1px solid #c8c4bc' }}
       >
-        <div style={{ padding: collapsed ? '16px 8px 8px' : '16px 16px 8px', textAlign: 'center', cursor: 'pointer' }} onClick={() => router.push('/projects')}>
-          <img src="/logo.png" alt="Logo" style={{ height: 36 }} />
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: collapsed ? 0 : 10,
+            padding: collapsed ? '14px 0' : '14px 16px',
+            justifyContent: collapsed ? 'center' : 'flex-start',
+            borderBottom: '1px solid #c8c4bc',
+            cursor: 'pointer',
+            minHeight: 48,
+          }}
+          onClick={() => router.push('/projects')}
+        >
+          <img src="/logo.png" alt="Logo" style={{ height: collapsed ? 28 : 26, flexShrink: 0 }} />
           {!collapsed && (
-            <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 11, color: '#6a6a66', marginTop: 4, letterSpacing: '0.05em' }}>项目共享平台</div>
+            <span style={{ fontSize: 13, fontWeight: 600, color: '#2a2a28', letterSpacing: '0.02em', whiteSpace: 'nowrap' }}>项目共享平台</span>
           )}
         </div>
         <Menu
@@ -126,12 +136,6 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           height: 48,
           lineHeight: '48px',
         }}>
-          <Button
-            type="text"
-            icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
-            onClick={() => setCollapsed(!collapsed)}
-            style={{ fontSize: 16, color: '#6a6a66', marginRight: 16 }}
-          />
           <div style={{ flex: 1 }} />
           <Input.Search
             placeholder="搜索项目..."

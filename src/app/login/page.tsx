@@ -42,8 +42,9 @@ export default function LoginPage() {
     }}>
       <Card style={{ width: 400, borderRadius: 2, border: '1px solid #c8c4bc', boxShadow: 'none' }}>
         <div style={{ textAlign: 'center', marginBottom: 32 }}>
-          <h1 style={{ fontSize: 24, fontWeight: 700, margin: 0, color: '#2266aa', fontFamily: "'JetBrains Mono', monospace" }}>项目共享平台</h1>
-          <p style={{ color: '#999', margin: '8px 0 0' }}>请使用公司邮箱登录</p>
+          <img src="/logo.png" alt="Logo" style={{ height: 48, marginBottom: 12 }} />
+          <h1 style={{ fontSize: 18, fontWeight: 600, margin: 0, color: '#2a2a28', fontFamily: "'JetBrains Mono', monospace", letterSpacing: '0.03em' }}>项目共享平台</h1>
+          <p style={{ color: '#8a8880', margin: '6px 0 0', fontSize: 12 }}>请使用公司邮箱登录</p>
         </div>
 
         <Form layout="vertical" onFinish={handleLogin} autoComplete="off">
