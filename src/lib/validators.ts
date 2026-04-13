@@ -1,8 +1,8 @@
 import { z } from 'zod'
 
-export const createProjectSchema = z.object({
-  projectNumber: z.string().min(1, '项目编号不能为空'),
-  name: z.string().min(1, '项目名称不能为空'),
+const projectBaseSchema = z.object({
+  projectNumber: z.string().min(1, '项目编号不能为空').max(50, '项目编号最多50个字符'),
+  name: z.string().min(1, '项目名称不能为空').max(200, '项目名称最多200个字符'),
   description: z.string().optional(),
   status: z.enum(['ACTIVE', 'COMPLETED', 'ARCHIVED', 'ON_HOLD']).optional(),
   clientName: z.string().optional(),
@@ -11,7 +11,14 @@ export const createProjectSchema = z.object({
   endDate: z.string().datetime().optional().nullable(),
 })
 
-export const updateProjectSchema = createProjectSchema.partial()
+const dateOrderRefine = (data: { startDate?: string | null; endDate?: string | null }) =>
+  !data.startDate || !data.endDate || new Date(data.endDate) >= new Date(data.startDate)
+
+const dateOrderMessage = { message: '结束日期不能早于开始日期', path: ['endDate'] as string[] }
+
+export const createProjectSchema = projectBaseSchema.refine(dateOrderRefine, dateOrderMessage)
+
+export const updateProjectSchema = projectBaseSchema.partial().refine(dateOrderRefine, dateOrderMessage)
 
 export const createDocumentSchema = z.object({
   phase: z.enum(['REQUIREMENT', 'EXECUTION', 'JOINT_TEST', 'DEPLOYMENT', 'SUMMARY']),
@@ -27,9 +34,9 @@ export const createDocumentSchema = z.object({
 })
 
 export const createHardwareSchema = z.object({
-  name: z.string().min(1, '名称不能为空'),
-  brand: z.string().min(1, '品牌不能为空'),
-  model: z.string().min(1, '型号不能为空'),
+  name: z.string().min(1, '名称不能为空').max(200, '名称最多200个字符'),
+  brand: z.string().min(1, '品牌不能为空').max(100, '品牌最多100个字符'),
+  model: z.string().min(1, '型号不能为空').max(100, '型号最多100个字符'),
   category: z.string().min(1, '请选择分类'),
   specifications: z.string().optional(),
   datasheetUrl: z.string().url().optional().nullable(),
@@ -84,11 +91,11 @@ export const linkHardwareSoftwareSchema = z.object({
 
 // ─── Task Management ───
 
-export const createTaskSchema = z.object({
+const taskBaseSchema = z.object({
   projectId: z.string().min(1, '请选择项目'),
   stageId: z.string().min(1, '请选择阶段'),
   parentId: z.string().optional().nullable(),
-  title: z.string().min(1, '任务标题不能为空'),
+  title: z.string().min(1, '任务标题不能为空').max(100, '任务标题最多100个字符'),
   description: z.string().optional(),
   priority: z.enum(['URGENT', 'HIGH', 'MEDIUM', 'LOW']).optional(),
   assignee: z.string().optional().nullable(),
@@ -98,7 +105,9 @@ export const createTaskSchema = z.object({
   sortOrder: z.number().int().optional(),
 })
 
-export const updateTaskSchema = createTaskSchema.partial()
+export const createTaskSchema = taskBaseSchema.refine(dateOrderRefine, dateOrderMessage)
+
+export const updateTaskSchema = taskBaseSchema.partial().refine(dateOrderRefine, dateOrderMessage)
 
 export const batchUpdateTasksSchema = z.object({
   tasks: z.array(z.object({

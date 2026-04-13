@@ -29,7 +29,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     fetch('/api/auth/me')
       .then(r => r.ok ? r.json() : null)
       .then(data => { setUser(data?.user || null); setLoading(false) })
-      .catch(() => { setUser(null); setLoading(false) })
+      .catch((err) => { console.error('Auth check failed:', err); setUser(null); setLoading(false) })
   }, [])
 
   useEffect(() => { refresh() }, [refresh])

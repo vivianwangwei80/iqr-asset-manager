@@ -3,7 +3,11 @@ import { SignJWT, jwtVerify } from 'jose'
 import { cookies } from 'next/headers'
 import { prisma } from './prisma'
 
-const JWT_SECRET = new TextEncoder().encode(process.env.JWT_SECRET || 'fallback-dev-secret')
+const jwtSecret = process.env.JWT_SECRET
+if (!jwtSecret && process.env.NODE_ENV === 'production') {
+  throw new Error('JWT_SECRET environment variable is required in production')
+}
+const JWT_SECRET = new TextEncoder().encode(jwtSecret || 'dev-only-secret-do-not-use-in-prod')
 const COOKIE_NAME = 'iqr_token'
 
 export async function hashPassword(password: string): Promise<string> {

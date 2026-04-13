@@ -1,4 +1,5 @@
 import { NextRequest } from 'next/server'
+import { z } from 'zod'
 import { prisma } from '@/lib/prisma'
 
 /**
@@ -49,6 +50,15 @@ export async function PATCH(request: NextRequest) {
 
   // Add manual project to a report
   if (body.reportId && body.projectName) {
+    const addSchema = z.object({
+      reportId: z.string().min(1, 'reportId不能为空'),
+      projectName: z.string().min(1, '项目名称不能为空'),
+    })
+    const validation = addSchema.safeParse(body)
+    if (!validation.success) {
+      return Response.json({ error: validation.error.issues[0].message }, { status: 400 })
+    }
+
     const item = await prisma.weeklyReportItem.create({
       data: {
         report: { connect: { id: body.reportId } },
@@ -67,6 +77,14 @@ export async function PATCH(request: NextRequest) {
 
   // Update existing item
   if (body.itemId) {
+    const updateSchema = z.object({
+      itemId: z.string().min(1, 'itemId不能为空'),
+    })
+    const validation = updateSchema.safeParse(body)
+    if (!validation.success) {
+      return Response.json({ error: validation.error.issues[0].message }, { status: 400 })
+    }
+
     const data: Record<string, unknown> = {}
     if (body.currentWork !== undefined) data.currentWork = typeof body.currentWork === 'string' ? body.currentWork : JSON.stringify(body.currentWork)
     if (body.nextWeekPlan !== undefined) data.nextWeekPlan = typeof body.nextWeekPlan === 'string' ? body.nextWeekPlan : JSON.stringify(body.nextWeekPlan)

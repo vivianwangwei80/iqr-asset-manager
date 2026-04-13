@@ -1,4 +1,5 @@
 import { NextRequest } from 'next/server'
+import { z } from 'zod/v4'
 import { prisma } from '@/lib/prisma'
 
 export async function GET(
@@ -82,4 +83,25 @@ export async function POST(
   })
 
   return Response.json(result, { status: 201 })
+}
+
+export async function DELETE(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const { id: taskId } = await params
+  const body = await request.json()
+
+  const parsed = z.object({ id: z.string().min(1) }).safeParse(body)
+  if (!parsed.success) {
+    return Response.json({ error: '缺少有效ID' }, { status: 400 })
+  }
+
+  const attachment = await prisma.taskAttachment.findUnique({ where: { id: parsed.data.id } })
+  if (!attachment || attachment.taskId !== taskId) {
+    return Response.json({ error: '附件不存在' }, { status: 404 })
+  }
+
+  await prisma.taskAttachment.delete({ where: { id: parsed.data.id } })
+  return Response.json({ success: true })
 }

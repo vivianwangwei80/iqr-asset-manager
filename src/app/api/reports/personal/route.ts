@@ -1,4 +1,5 @@
 import { NextRequest } from 'next/server'
+import { z } from 'zod'
 import { prisma } from '@/lib/prisma'
 
 /**
@@ -51,10 +52,23 @@ export async function GET(request: NextRequest) {
  */
 export async function PATCH(request: NextRequest) {
   const body = await request.json()
-  const { id, lastWeekReview, thisWeekPlan, notes } = body
 
-  if (!id) {
-    return Response.json({ error: '缺少报告ID' }, { status: 400 })
+  const patchSchema = z.object({
+    id: z.string().min(1, '缺少报告ID'),
+    lastWeekReview: z.union([z.string(), z.array(z.unknown())]).optional(),
+    thisWeekPlan: z.union([z.string(), z.array(z.unknown())]).optional(),
+    notes: z.string().optional(),
+  })
+  const validation = patchSchema.safeParse(body)
+  if (!validation.success) {
+    return Response.json({ error: validation.error.issues[0].message }, { status: 400 })
+  }
+
+  const { id, lastWeekReview, thisWeekPlan, notes } = validation.data
+
+  const existing = await prisma.personalWeeklyReport.findUnique({ where: { id } })
+  if (!existing) {
+    return Response.json({ error: '报告不存在' }, { status: 404 })
   }
 
   const data: Record<string, unknown> = {}

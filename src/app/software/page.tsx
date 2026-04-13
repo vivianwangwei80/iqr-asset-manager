@@ -42,6 +42,7 @@ export default function SoftwarePage() {
 
   const fetchCategories = useCallback(async () => {
     const res = await fetch('/api/software-categories?counts=true')
+    if (!res.ok) return
     setCategories(await res.json())
   }, [])
 

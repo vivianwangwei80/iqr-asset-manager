@@ -119,12 +119,6 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             borderRight: 'none',
           }}
         />
-        <style>{`
-          .ant-layout-sider-trigger { background: #ddd9d1 !important; color: #6a6a66 !important; }
-          .ant-menu-light .ant-menu-item-selected { background: #dde6f0 !important; color: #2266aa !important; }
-          .ant-menu-light .ant-menu-item:hover { background: #dde6f0 !important; }
-          .ant-menu-light .ant-menu-submenu-selected > .ant-menu-submenu-title { color: #2266aa !important; }
-        `}</style>
       </Sider>
       <Layout>
         <Header style={{

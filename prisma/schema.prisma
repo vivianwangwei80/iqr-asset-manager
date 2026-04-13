@@ -366,6 +366,7 @@ model TaskAttachment {
   task     Task                  @relation(fields: [taskId], references: [id], onDelete: Cascade)
   document ProjectPhaseDocument? @relation(fields: [documentId], references: [id], onDelete: SetNull)
 
+  @@index([taskId])
   @@index([documentId])
   @@map("task_attachments")
 }
