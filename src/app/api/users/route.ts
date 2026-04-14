@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { requireRole, hashPassword } from '@/lib/auth'
+import { COMPANY_EMAIL_DOMAIN } from '@/lib/constants'
 
 export async function GET() {
   const { error, status } = await requireRole(['ADMIN'])
@@ -27,8 +28,8 @@ export async function POST(request: NextRequest) {
     return Response.json({ error: '请填写完整信息' }, { status: 400 })
   }
 
-  if (!email.endsWith('@iqr-robot.com')) {
-    return Response.json({ error: '只允许 @iqr-robot.com 邮箱' }, { status: 400 })
+  if (!email.endsWith(`@${COMPANY_EMAIL_DOMAIN}`)) {
+    return Response.json({ error: `只允许 @${COMPANY_EMAIL_DOMAIN} 邮箱` }, { status: 400 })
   }
 
   if (password.length < 6) {

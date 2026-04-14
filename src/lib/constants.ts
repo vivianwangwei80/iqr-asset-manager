@@ -1,5 +1,7 @@
 import type { Phase, ProjectStatus, DocumentType, TaskPriority, RiskLevel } from '@/generated/prisma/enums'
 
+export const COMPANY_EMAIL_DOMAIN = 'iqr-robot.com'
+
 export const PHASE_LABELS: Record<Phase, string> = {
   REQUIREMENT: '项目需求对接和启动',
   EXECUTION: '项目执行',
