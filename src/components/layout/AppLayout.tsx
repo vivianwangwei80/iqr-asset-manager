@@ -82,41 +82,41 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <Layout style={{ minHeight: '100vh' }}>
       <Sider
-        theme="light"
+        theme="dark"
         collapsible
         collapsed={collapsed}
         onCollapse={setCollapsed}
-        width={200}
-        style={{ background: '#eae7e1', borderRight: '1px solid #c8c4bc' }}
+        width={240}
+        style={{ background: '#1e293b', borderRight: '1px solid #334155' }}
       >
         <div
           style={{
             display: 'flex',
             alignItems: 'center',
             gap: collapsed ? 0 : 10,
-            padding: collapsed ? '14px 0' : '14px 16px',
+            padding: collapsed ? '16px 0' : '16px 20px',
             justifyContent: collapsed ? 'center' : 'flex-start',
-            borderBottom: '1px solid #c8c4bc',
+            borderBottom: '1px solid #334155',
             cursor: 'pointer',
-            minHeight: 48,
+            minHeight: 56,
           }}
           onClick={() => router.push('/projects')}
         >
-          <img src="/logo.png" alt="Logo" style={{ height: collapsed ? 28 : 26, flexShrink: 0 }} />
+          <img src="/logo.png" alt="Logo" style={{ height: collapsed ? 28 : 28, flexShrink: 0 }} />
           {!collapsed && (
-            <span style={{ fontSize: 13, fontWeight: 600, color: '#2a2a28', letterSpacing: '0.02em', whiteSpace: 'nowrap' }}>项目共享平台</span>
+            <span style={{ fontSize: 14, fontWeight: 700, color: '#fff', letterSpacing: '0.05em', whiteSpace: 'nowrap' }}>项目共享平台</span>
           )}
         </div>
         <Menu
-          theme="light"
+          theme="dark"
           mode="inline"
           selectedKeys={[getSelectedKey()]}
           items={menuItems}
           onClick={({ key }) => { if (key.startsWith('/phases/')) router.push(key) }}
           style={{
-            background: '#eae7e1',
-            color: '#6a6a66',
+            background: '#1e293b',
             borderRight: 'none',
+            marginTop: 8,
           }}
         />
       </Sider>
@@ -125,7 +125,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           display: 'flex',
           alignItems: 'center',
           padding: '0 24px',
-          background: '#eae7e1',
+          background: '#fff',
           borderBottom: '1px solid #c8c4bc',
           height: 48,
           lineHeight: '48px',
@@ -137,7 +137,6 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             onChange={(e) => setSearchValue(e.target.value)}
             onSearch={handleSearch}
             style={{ width: 200 }}
-            styles={{ input: { background: '#f4f1ec', border: '1px solid #c8c4bc' } }}
             allowClear
           />
           {user && (
@@ -148,7 +147,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             </Dropdown>
           )}
         </Header>
-        <Content style={{ padding: '24px', background: '#f4f1ec' }}>
+        <Content style={{ padding: '24px', background: '#fff' }}>
           <div style={{ maxWidth: 1400, margin: '0 auto' }}>{children}</div>
         </Content>
       </Layout>
