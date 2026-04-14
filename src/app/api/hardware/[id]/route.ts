@@ -8,8 +8,8 @@ export async function GET(
 ) {
   const { id } = await params
 
-  const hardware = await prisma.hardware.findUnique({
-    where: { id },
+  const hardware = await prisma.hardware.findFirst({
+    where: { id, deletedAt: null },
     include: {
       projects: {
         include: { project: true },
@@ -57,6 +57,6 @@ export async function DELETE(
   if (!existing) {
     return Response.json({ error: '硬件不存在' }, { status: 404 })
   }
-  await prisma.hardware.delete({ where: { id } })
+  await prisma.hardware.update({ where: { id }, data: { deletedAt: new Date() } })
   return Response.json({ success: true })
 }

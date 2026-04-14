@@ -11,7 +11,7 @@ export async function GET(request: NextRequest) {
   const limit = parseInt(searchParams.get('limit') || '20')
   const safeLimit = Math.min(Math.max(limit, 1), 100)
 
-  const where: Record<string, unknown> = {}
+  const where: Record<string, unknown> = { deletedAt: null }
 
   if (q) {
     where.OR = [
@@ -38,7 +38,7 @@ export async function GET(request: NextRequest) {
   if (searchParams.get('yearCounts') === 'true') {
     const allProjects = await prisma.project.findMany({
       select: { startDate: true },
-      where: { startDate: { not: null } },
+      where: { startDate: { not: null }, deletedAt: null },
     })
     const counts: Record<number, number> = {}
     for (const p of allProjects) {
@@ -48,7 +48,7 @@ export async function GET(request: NextRequest) {
       }
     }
     // Also count projects without startDate
-    const noDateCount = await prisma.project.count({ where: { startDate: null } })
+    const noDateCount = await prisma.project.count({ where: { startDate: null, deletedAt: null } })
     return Response.json({ yearCounts: counts, noDateCount })
   }
 

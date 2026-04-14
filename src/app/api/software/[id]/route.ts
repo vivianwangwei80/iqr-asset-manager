@@ -8,8 +8,8 @@ export async function GET(
 ) {
   const { id } = await params
 
-  const software = await prisma.software.findUnique({
-    where: { id },
+  const software = await prisma.software.findFirst({
+    where: { id, deletedAt: null },
     include: {
       versions: {
         orderBy: { createdAt: 'desc' },
@@ -65,6 +65,6 @@ export async function DELETE(
   if (!existing) {
     return Response.json({ error: '软件不存在' }, { status: 404 })
   }
-  await prisma.software.delete({ where: { id } })
+  await prisma.software.update({ where: { id }, data: { deletedAt: new Date() } })
   return Response.json({ success: true })
 }

@@ -8,8 +8,8 @@ export async function GET(
 ) {
   const { id } = await params
 
-  const project = await prisma.project.findUnique({
-    where: { id },
+  const project = await prisma.project.findFirst({
+    where: { id, deletedAt: null },
     include: {
       phaseDocuments: { orderBy: [{ phase: 'asc' }, { sortOrder: 'asc' }] },
       hardware: {
@@ -67,6 +67,6 @@ export async function DELETE(
   if (!existing) {
     return Response.json({ error: '项目不存在' }, { status: 404 })
   }
-  await prisma.project.delete({ where: { id } })
+  await prisma.project.update({ where: { id }, data: { deletedAt: new Date() } })
   return Response.json({ success: true })
 }
