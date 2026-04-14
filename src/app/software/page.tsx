@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useState, useEffect, useCallback } from 'react'
-import { Table, Input, Button, Card, Space, Modal, Form, Tag, message, Select, Popconfirm, Row, Col } from 'antd'
+import { Table, Input, Button, Card, Space, Modal, Form, Tag, message, Select, Popconfirm, Row, Col, ColorPicker } from 'antd'
 import {
   PlusOutlined, GithubOutlined, SettingOutlined, DeleteOutlined,
   ArrowLeftOutlined, EditOutlined, AppstoreOutlined, CodeOutlined,
@@ -36,8 +36,10 @@ export default function SoftwarePage() {
   const [categoryModalOpen, setCategoryModalOpen] = useState(false)
   const [categories, setCategories] = useState<CategoryItem[]>([])
   const [newCategoryName, setNewCategoryName] = useState('')
+  const [newCategoryColor, setNewCategoryColor] = useState('#1677ff')
   const [editingCatId, setEditingCatId] = useState<string | null>(null)
   const [editingCatName, setEditingCatName] = useState('')
+  const [editingCatColor, setEditingCatColor] = useState('')
   const [form] = Form.useForm()
 
   const fetchCategories = useCallback(async () => {
@@ -91,20 +93,20 @@ export default function SoftwarePage() {
     const res = await fetch('/api/software-categories', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: newCategoryName.trim() }),
+      body: JSON.stringify({ name: newCategoryName.trim(), color: newCategoryColor }),
     })
-    if (res.ok) { message.success('分类添加成功'); setNewCategoryName(''); fetchCategories() }
+    if (res.ok) { message.success('分类添加成功'); setNewCategoryName(''); setNewCategoryColor('#1677ff'); fetchCategories() }
     else { const d = await res.json(); message.error(d.error || '添加失败') }
   }
 
-  const handleRenameCategory = async (id: string, name: string) => {
+  const handleUpdateCategory = async (id: string, name: string, color: string) => {
     const res = await fetch('/api/software-categories', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id, name }),
+      body: JSON.stringify({ id, name, color }),
     })
-    if (res.ok) { message.success('分类已重命名'); setEditingCatId(null); fetchCategories() }
-    else { const d = await res.json(); message.error(d.error || '重命名失败') }
+    if (res.ok) { message.success('分类已更新'); setEditingCatId(null); fetchCategories() }
+    else { const d = await res.json(); message.error(d.error || '更新失败') }
   }
 
   const handleDeleteCategory = async (id: string) => {
@@ -300,7 +302,9 @@ export default function SoftwarePage() {
         <div style={{ marginBottom: 16 }}>
           <Space>
             <Input placeholder="新分类名称" value={newCategoryName} onChange={(e) => setNewCategoryName(e.target.value)}
-              onPressEnter={handleAddCategory} style={{ width: 240 }} />
+              onPressEnter={handleAddCategory} style={{ width: 200 }} />
+            <ColorPicker value={newCategoryColor} size="small"
+              onChange={(_value, hex) => setNewCategoryColor(hex)} />
             <Button type="primary" onClick={handleAddCategory}>添加</Button>
           </Space>
         </div>
@@ -309,8 +313,10 @@ export default function SoftwarePage() {
             {editingCatId === c.id ? (
               <Space>
                 <Input size="small" value={editingCatName} onChange={(e) => setEditingCatName(e.target.value)}
-                  onPressEnter={() => handleRenameCategory(c.id, editingCatName)} style={{ width: 160 }} autoFocus />
-                <Button size="small" type="primary" onClick={() => handleRenameCategory(c.id, editingCatName)}>保存</Button>
+                  onPressEnter={() => handleUpdateCategory(c.id, editingCatName, editingCatColor)} style={{ width: 140 }} autoFocus />
+                <ColorPicker value={editingCatColor} size="small"
+                  onChange={(_value, hex) => setEditingCatColor(hex)} />
+                <Button size="small" type="primary" onClick={() => handleUpdateCategory(c.id, editingCatName, editingCatColor)}>保存</Button>
                 <Button size="small" onClick={() => setEditingCatId(null)}>取消</Button>
               </Space>
             ) : (
@@ -322,7 +328,7 @@ export default function SoftwarePage() {
             {editingCatId !== c.id && (
               <Space>
                 <Button type="link" size="small" icon={<EditOutlined />}
-                  onClick={() => { setEditingCatId(c.id); setEditingCatName(c.name) }}>重命名</Button>
+                  onClick={() => { setEditingCatId(c.id); setEditingCatName(c.name); setEditingCatColor(c.color) }}>编辑</Button>
                 <Popconfirm title="确认删除？" onConfirm={() => handleDeleteCategory(c.id)} okText="删除" cancelText="取消">
                   <Button type="link" danger size="small">删除</Button>
                 </Popconfirm>

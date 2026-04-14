@@ -11,6 +11,7 @@ import {
 } from '@ant-design/icons'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { PROJECT_STATUS_LABELS, PROJECT_STATUS_COLORS } from '@/lib/constants'
+import { useFileUpload } from '@/lib/hooks/useFileUpload'
 import type { ProjectStatus } from '@/generated/prisma/enums'
 
 interface SwDoc {
@@ -51,8 +52,7 @@ export default function SoftwareDetailPage({ params }: { params: Promise<{ id: s
   const [modalOpen, setModalOpen] = useState(false)
   const [editModalOpen, setEditModalOpen] = useState(false)
   const [docModalOpen, setDocModalOpen] = useState(false)
-  const [uploading, setUploading] = useState(false)
-  const [uploadedFile, setUploadedFile] = useState<{ fileUrl: string; fileName: string; fileSize: number } | null>(null)
+  const { uploading, uploadedFile, handleUpload, clearUpload } = useFileUpload()
   const [form] = Form.useForm()
   const [editForm] = Form.useForm()
   const [docForm] = Form.useForm()
@@ -95,17 +95,6 @@ export default function SoftwareDetailPage({ params }: { params: Promise<{ id: s
   }
 
   // ─── Document ───
-  const handleFileUpload = async (file: File) => {
-    setUploading(true)
-    const formData = new FormData(); formData.append('file', file)
-    try {
-      const res = await fetch('/api/upload', { method: 'POST', body: formData })
-      if (res.ok) { const d = await res.json(); setUploadedFile({ fileUrl: d.fileUrl, fileName: d.fileName, fileSize: d.fileSize }) }
-      else { message.error('上传失败') }
-    } catch { message.error('上传失败') }
-    setUploading(false)
-  }
-
   const handleAddDoc = async (values: Record<string, string>) => {
     const payload: Record<string, unknown> = { title: values.title, uploadedBy: values.uploadedBy }
     if (values.mode === 'link') { payload.externalUrl = values.externalUrl }
@@ -115,7 +104,7 @@ export default function SoftwareDetailPage({ params }: { params: Promise<{ id: s
     const res = await fetch(`/api/software/${id}/documents`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
     })
-    if (res.ok) { message.success('文档添加成功'); setDocModalOpen(false); docForm.resetFields(); setUploadedFile(null); fetchData() }
+    if (res.ok) { message.success('文档添加成功'); setDocModalOpen(false); docForm.resetFields(); clearUpload(); fetchData() }
     else { const d = await res.json(); message.error(d.error || '添加失败') }
   }
 
@@ -266,7 +255,7 @@ export default function SoftwareDetailPage({ params }: { params: Promise<{ id: s
 
       {/* ─── 添加文档 Modal ─── */}
       <Modal title="添加技术文档" open={docModalOpen}
-        onCancel={() => { setDocModalOpen(false); docForm.resetFields(); setUploadedFile(null) }}
+        onCancel={() => { setDocModalOpen(false); docForm.resetFields(); clearUpload() }}
         onOk={() => docForm.submit()} okText="添加" cancelText="取消">
         <Form form={docForm} layout="vertical" onFinish={handleAddDoc} initialValues={{ mode: 'file' }}>
           <Form.Item name="title" label="文档标题" rules={[{ required: true, message: '请填写标题' }]}>
@@ -285,7 +274,7 @@ export default function SoftwareDetailPage({ params }: { params: Promise<{ id: s
             <Form.Item label="选择文件">
               <Upload accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip,.rar,.7z,.tar,.gz"
                 showUploadList={false}
-                beforeUpload={(file) => { handleFileUpload(file as unknown as File); return false }}>
+                beforeUpload={(file) => { handleUpload(file as unknown as File); return false }}>
                 <Button icon={<UploadOutlined />} loading={uploading}>
                   {uploadedFile ? `已上传: ${uploadedFile.fileName}` : '选择文件'}
                 </Button>

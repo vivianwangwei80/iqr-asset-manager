@@ -16,6 +16,7 @@ import { Upload } from 'antd'
 import { useRouter } from 'next/navigation'
 import dayjs from 'dayjs'
 import { PHASE_LABELS, PHASE_ORDER, PROJECT_STATUS_LABELS, PROJECT_STATUS_COLORS, DOCUMENT_TYPE_LABELS } from '@/lib/constants'
+import { useFileUpload } from '@/lib/hooks/useFileUpload'
 import type { Phase, ProjectStatus, DocumentType } from '@/generated/prisma/enums'
 
 interface Document {
@@ -87,8 +88,7 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
   const [hwForm] = Form.useForm()
   const [swForm] = Form.useForm()
   const selectedSoftwareId = Form.useWatch('softwareId', swForm)
-  const [uploading, setUploading] = useState(false)
-  const [uploadedFile, setUploadedFile] = useState<{ fileUrl: string; fileName: string; fileSize: number; docType: string } | null>(null)
+  const { uploading, uploadedFile, handleUpload, clearUpload } = useFileUpload()
   const docAddMode = Form.useWatch('addMode', docForm) || 'link'
   const [categoryColorMap, setCategoryColorMap] = useState<Record<string, string>>({})
 
@@ -128,24 +128,11 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
   }
 
   const handleFileUpload = async (file: File) => {
-    setUploading(true)
-    const formData = new FormData()
-    formData.append('file', file)
-    try {
-      const res = await fetch('/api/upload', { method: 'POST', body: formData })
-      if (res.ok) {
-        const data = await res.json()
-        setUploadedFile(data)
-        docForm.setFieldsValue({ title: docForm.getFieldValue('title') || file.name.replace(/\.[^.]+$/, '') })
-        message.success('文件上传成功')
-      } else {
-        const err = await res.json()
-        message.error(err.error || '上传失败')
-      }
-    } catch {
-      message.error('上传失败')
+    const result = await handleUpload(file)
+    if (result) {
+      docForm.setFieldsValue({ title: docForm.getFieldValue('title') || file.name.replace(/\.[^.]+$/, '') })
+      message.success('文件上传成功')
     }
-    setUploading(false)
     return false
   }
 
@@ -169,7 +156,7 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
       message.success('文档添加成功')
       setDocModalOpen(false)
       docForm.resetFields()
-      setUploadedFile(null)
+      clearUpload()
       fetchProject()
     } else {
       message.error('添加失败')
@@ -632,7 +619,7 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
       <Modal
         title={`添加文档 - ${PHASE_LABELS[activePhase]}`}
         open={docModalOpen}
-        onCancel={() => { setDocModalOpen(false); docForm.resetFields(); setUploadedFile(null) }}
+        onCancel={() => { setDocModalOpen(false); docForm.resetFields(); clearUpload() }}
         onOk={() => docForm.submit()}
         okText="添加"
         cancelText="取消"
@@ -645,7 +632,7 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
                 { value: 'link', label: '链接（Docmost / 外部链接）' },
                 { value: 'upload', label: '上传文件（视频、文档、PPT 等）' },
               ]}
-              onChange={() => setUploadedFile(null)}
+              onChange={() => clearUpload()}
             />
           </Form.Item>
           <Form.Item name="title" label="文档标题" rules={[{ required: true, message: '请输入标题' }]}>

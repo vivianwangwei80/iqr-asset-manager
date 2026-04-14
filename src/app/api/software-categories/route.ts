@@ -41,15 +41,18 @@ export async function POST(request: NextRequest) {
 
 export async function PATCH(request: NextRequest) {
   const body = await request.json()
-  const { id, name } = body
+  const { id, name, color } = body
   if (!id || !name?.trim()) return Response.json({ error: '缺少参数' }, { status: 400 })
 
   const category = await prisma.softwareCategory.findUnique({ where: { id } })
   if (!category) return Response.json({ error: '分类不存在' }, { status: 404 })
 
   const oldName = category.name
+  const data: { name: string; color?: string } = { name: name.trim() }
+  if (color) data.color = color
+
   const updated = await prisma.$transaction(async (tx) => {
-    const result = await tx.softwareCategory.update({ where: { id }, data: { name: name.trim() } })
+    const result = await tx.softwareCategory.update({ where: { id }, data })
     if (oldName !== name.trim()) {
       await tx.software.updateMany({ where: { category: oldName }, data: { category: name.trim() } })
     }

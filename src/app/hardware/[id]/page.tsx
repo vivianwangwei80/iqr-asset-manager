@@ -5,6 +5,7 @@ import { Card, Descriptions, Tag, Table, Button, Space, Spin, Empty, Modal, Form
 import { ArrowLeftOutlined, LinkOutlined, PlusOutlined, UploadOutlined, GithubOutlined, DeleteOutlined, DownloadOutlined, FileTextOutlined, EditOutlined } from '@ant-design/icons'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { PROJECT_STATUS_LABELS, PROJECT_STATUS_COLORS } from '@/lib/constants'
+import { useFileUpload } from '@/lib/hooks/useFileUpload'
 import type { ProjectStatus } from '@/generated/prisma/enums'
 
 interface HwDoc {
@@ -51,9 +52,8 @@ export default function HardwareDetailPage({ params }: { params: Promise<{ id: s
   const [loading, setLoading] = useState(true)
   const [docModalOpen, setDocModalOpen] = useState(false)
   const [driverModalOpen, setDriverModalOpen] = useState(false)
-  const [uploading, setUploading] = useState(false)
-  const [uploadedFile, setUploadedFile] = useState<{ fileUrl: string; fileName: string; fileSize: number } | null>(null)
-  const [driverUploadedFile, setDriverUploadedFile] = useState<{ fileUrl: string; fileName: string; fileSize: number } | null>(null)
+  const { uploading: docUploading, uploadedFile, handleUpload: handleDocUpload, clearUpload: clearDocUpload } = useFileUpload()
+  const { uploading: driverUploading, uploadedFile: driverUploadedFile, handleUpload: handleDriverUpload, clearUpload: clearDriverUpload } = useFileUpload()
   const [editModalOpen, setEditModalOpen] = useState(false)
   const [editForm] = Form.useForm()
   const [categories, setCategories] = useState<{ id: string; name: string }[]>([])
@@ -105,24 +105,6 @@ export default function HardwareDetailPage({ params }: { params: Promise<{ id: s
   }
 
   // ─── Document handlers ───
-  const handleFileUpload = async (file: File, target: 'doc' | 'driver') => {
-    setUploading(true)
-    const formData = new FormData()
-    formData.append('file', file)
-    try {
-      const res = await fetch('/api/upload', { method: 'POST', body: formData })
-      if (res.ok) {
-        const data = await res.json()
-        const fileInfo = { fileUrl: data.fileUrl, fileName: data.fileName, fileSize: data.fileSize }
-        if (target === 'doc') setUploadedFile(fileInfo)
-        else setDriverUploadedFile(fileInfo)
-      } else {
-        message.error('上传失败')
-      }
-    } catch { message.error('上传失败') }
-    setUploading(false)
-  }
-
   const handleAddDoc = async (values: Record<string, string>) => {
     const payload: Record<string, unknown> = {
       title: values.title,
@@ -148,7 +130,7 @@ export default function HardwareDetailPage({ params }: { params: Promise<{ id: s
       message.success('文档添加成功')
       setDocModalOpen(false)
       docForm.resetFields()
-      setUploadedFile(null)
+      clearDocUpload()
       fetchHardware()
     } else {
       const data = await res.json()
@@ -196,7 +178,7 @@ export default function HardwareDetailPage({ params }: { params: Promise<{ id: s
       message.success('驱动添加成功')
       setDriverModalOpen(false)
       driverForm.resetFields()
-      setDriverUploadedFile(null)
+      clearDriverUpload()
       fetchHardware()
     } else {
       const data = await res.json()
@@ -411,7 +393,7 @@ export default function HardwareDetailPage({ params }: { params: Promise<{ id: s
       <Modal
         title="添加技术文档"
         open={docModalOpen}
-        onCancel={() => { setDocModalOpen(false); docForm.resetFields(); setUploadedFile(null) }}
+        onCancel={() => { setDocModalOpen(false); docForm.resetFields(); clearDocUpload() }}
         onOk={() => docForm.submit()}
         okText="添加"
         cancelText="取消"
@@ -434,9 +416,9 @@ export default function HardwareDetailPage({ params }: { params: Promise<{ id: s
               <Upload
                 accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip,.rar,.7z,.png,.jpg,.jpeg"
                 showUploadList={false}
-                beforeUpload={(file) => { handleFileUpload(file as unknown as File, 'doc'); return false }}
+                beforeUpload={(file) => { handleDocUpload(file as unknown as File); return false }}
               >
-                <Button icon={<UploadOutlined />} loading={uploading}>
+                <Button icon={<UploadOutlined />} loading={docUploading}>
                   {uploadedFile ? `已上传: ${uploadedFile.fileName}` : '选择文件'}
                 </Button>
               </Upload>
@@ -453,7 +435,7 @@ export default function HardwareDetailPage({ params }: { params: Promise<{ id: s
       <Modal
         title="添加驱动软件"
         open={driverModalOpen}
-        onCancel={() => { setDriverModalOpen(false); driverForm.resetFields(); setDriverUploadedFile(null) }}
+        onCancel={() => { setDriverModalOpen(false); driverForm.resetFields(); clearDriverUpload() }}
         onOk={() => driverForm.submit()}
         okText="添加"
         cancelText="取消"
@@ -483,9 +465,9 @@ export default function HardwareDetailPage({ params }: { params: Promise<{ id: s
               <Upload
                 accept=".zip,.rar,.7z,.tar,.gz,.deb,.rpm,.exe,.msi,.dmg,.pkg,.bin,.so,.dll"
                 showUploadList={false}
-                beforeUpload={(file) => { handleFileUpload(file as unknown as File, 'driver'); return false }}
+                beforeUpload={(file) => { handleDriverUpload(file as unknown as File); return false }}
               >
-                <Button icon={<UploadOutlined />} loading={uploading}>
+                <Button icon={<UploadOutlined />} loading={driverUploading}>
                   {driverUploadedFile ? `已上传: ${driverUploadedFile.fileName}` : '选择文件'}
                 </Button>
               </Upload>
