@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useCallback, use } from 'react'
 import {
-  Card, Tabs, Tag, List, Button, Modal, Form, Input, Select, Row, Col,
+  Card, Tabs, Tag, Button, Modal, Form, Input, Select, Row, Col,
   InputNumber, Space, message, Spin, Empty, Popconfirm, Divider, DatePicker, Checkbox,
 } from 'antd'
 import {
@@ -581,57 +581,42 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
             }
           })}
         />
-        <List
-          dataSource={phaseDocs}
-          locale={{ emptyText: '暂无文档' }}
-          renderItem={(doc) => (
-            <List.Item
-              actions={[
-                doc.fileUrl && (
-                  <a key="download" href={doc.fileUrl} download={doc.fileName || true}>
-                    <DownloadOutlined /> 下载
-                  </a>
-                ),
-                doc.fileUrl && doc.docType === 'VIDEO' && (
-                  <a key="play" href={doc.fileUrl} target="_blank" rel="noopener noreferrer">
-                    <PlayCircleOutlined /> 播放
-                  </a>
-                ),
-                doc.docmostUrl && (
-                  <a key="open" href={doc.docmostUrl} target="_blank" rel="noopener noreferrer">
-                    <LinkOutlined /> 打开
-                  </a>
-                ),
-                doc.externalUrl && (
-                  <a key="ext" href={doc.externalUrl} target="_blank" rel="noopener noreferrer">
-                    外部链接
-                  </a>
-                ),
-                <Popconfirm key="del" title="确认删除?" onConfirm={() => deleteDocument(doc.id)}>
-                  <Button type="text" danger icon={<DeleteOutlined />} size="small" />
-                </Popconfirm>,
-              ].filter(Boolean)}
-            >
-              <List.Item.Meta
-                avatar={DOC_TYPE_ICONS[doc.docType] || DOC_TYPE_ICONS.LINK}
-                title={
-                  <Space>
-                    {doc.title}
-                    <Tag color={DOC_TYPE_TAG_COLORS[doc.docType]} style={{ fontSize: 11 }}>
-                      {DOCUMENT_TYPE_LABELS[doc.docType]}
-                    </Tag>
-                    {doc.fileSize && (
-                      <span style={{ color: '#999', fontSize: 12, fontWeight: 'normal' }}>
-                        {formatFileSize(doc.fileSize)}
-                      </span>
+        {phaseDocs.length === 0 ? (
+          <div style={{ padding: '24px 0', textAlign: 'center', color: '#8a8880' }}>暂无文档</div>
+        ) : (
+          <div>
+            {phaseDocs.map((doc) => (
+              <div key={doc.id} style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', padding: '12px 0', borderBottom: '1px solid #c8c4bc' }}>
+                <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12, flex: 1 }}>
+                  <span style={{ fontSize: 18, lineHeight: '24px' }}>{DOC_TYPE_ICONS[doc.docType] || DOC_TYPE_ICONS.LINK}</span>
+                  <div>
+                    <Space>
+                      {doc.title}
+                      <Tag color={DOC_TYPE_TAG_COLORS[doc.docType]} style={{ fontSize: 11 }}>
+                        {DOCUMENT_TYPE_LABELS[doc.docType]}
+                      </Tag>
+                      {doc.fileSize && (
+                        <span style={{ color: '#999', fontSize: 12 }}>{formatFileSize(doc.fileSize)}</span>
+                      )}
+                    </Space>
+                    {(doc.description || doc.fileName) && (
+                      <div style={{ color: '#6a6a66', fontSize: 12, marginTop: 4 }}>{doc.description || doc.fileName}</div>
                     )}
-                  </Space>
-                }
-                description={doc.description || doc.fileName}
-              />
-            </List.Item>
-          )}
-        />
+                  </div>
+                </div>
+                <Space size="small">
+                  {doc.fileUrl && <a href={doc.fileUrl} download={doc.fileName || true}><DownloadOutlined /> 下载</a>}
+                  {doc.fileUrl && doc.docType === 'VIDEO' && <a href={doc.fileUrl} target="_blank" rel="noopener noreferrer"><PlayCircleOutlined /> 播放</a>}
+                  {doc.docmostUrl && <a href={doc.docmostUrl} target="_blank" rel="noopener noreferrer"><LinkOutlined /> 打开</a>}
+                  {doc.externalUrl && <a href={doc.externalUrl} target="_blank" rel="noopener noreferrer">外部链接</a>}
+                  <Popconfirm title="确认删除?" onConfirm={() => deleteDocument(doc.id)}>
+                    <Button type="text" danger icon={<DeleteOutlined />} size="small" />
+                  </Popconfirm>
+                </Space>
+              </div>
+            ))}
+          </div>
+        )}
         <Button
           type="dashed"
           icon={<PlusOutlined />}
