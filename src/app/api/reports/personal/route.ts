@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server'
 import { z } from 'zod'
 import { prisma } from '@/lib/prisma'
+import { DEFAULT_ENGINEER_ORDER } from '@/lib/constants'
 
 /**
  * GET /api/reports/personal?weekStart=2026-03-30T00:00:00.000Z
@@ -27,16 +28,14 @@ export async function GET(request: NextRequest) {
     weekStart = latest.weekStart
   }
 
-  const FIXED_ORDER = ['张宗义', '武永禄', '姚文瑞', '刘航', '王佐杰', '黄谦', '高红雷', '李雨辰', '任鹏飞']
-
   const reports = await prisma.personalWeeklyReport.findMany({
     where: { weekStart },
   })
 
-  // Sort: fixed order first, then alphabetically for others
+  // Sort: DEFAULT_ENGINEER_ORDER first (by index), then others alphabetically
   reports.sort((a, b) => {
-    const ai = FIXED_ORDER.indexOf(a.engineerName)
-    const bi = FIXED_ORDER.indexOf(b.engineerName)
+    const ai = DEFAULT_ENGINEER_ORDER.indexOf(a.engineerName)
+    const bi = DEFAULT_ENGINEER_ORDER.indexOf(b.engineerName)
     if (ai >= 0 && bi >= 0) return ai - bi
     if (ai >= 0) return -1
     if (bi >= 0) return 1

@@ -1,5 +1,6 @@
 import { NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { DEFAULT_ENGINEER_ORDER } from '@/lib/constants'
 
 /**
  * POST /api/reports/personal/generate
@@ -45,10 +46,8 @@ export async function POST(request: NextRequest) {
     },
   })
 
-  // Fixed engineer list + any additional from tasks/users
-  const FIXED_ENGINEERS = ['张宗义', '武永禄', '姚文瑞', '刘航', '王佐杰', '黄谦', '高红雷', '李雨辰', '任鹏飞']
-
-  const engineerNames = new Set<string>(FIXED_ENGINEERS)
+  // Build engineer list dynamically from DB + default fallback
+  const engineerNames = new Set<string>(DEFAULT_ENGINEER_ORDER)
 
   // Also include engineers from tasks
   for (const task of allTasks) {

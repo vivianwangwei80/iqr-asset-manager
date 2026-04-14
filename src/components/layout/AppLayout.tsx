@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useState, useRef, useEffect } from 'react'
 import { Layout, Menu, Input, Dropdown, Button, Tag } from 'antd'
 import {
   ProjectOutlined,
@@ -12,6 +12,7 @@ import {
   UserOutlined,
   LogoutOutlined,
   TeamOutlined,
+  SearchOutlined,
 } from '@ant-design/icons'
 import { useRouter, usePathname } from 'next/navigation'
 import { PHASE_LABELS } from '@/lib/constants'
@@ -19,6 +20,15 @@ import { useAuth } from '@/lib/auth-context'
 import type { Phase } from '@/generated/prisma/enums'
 
 const { Header, Sider, Content } = Layout
+
+interface SearchResultProject { id: string; projectNumber: string; name: string }
+interface SearchResultHardware { id: string; brand: string | null; name: string }
+interface SearchResultSoftware { id: string; name: string }
+interface SearchResults {
+  projects: SearchResultProject[]
+  hardware: SearchResultHardware[]
+  software: SearchResultSoftware[]
+}
 
 const ROLE_LABELS: Record<string, string> = {
   ADMIN: '管理员',
@@ -37,6 +47,45 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const { user, isAdmin } = useAuth()
   const [searchValue, setSearchValue] = useState('')
   const [collapsed, setCollapsed] = useState(false)
+  const [searchResults, setSearchResults] = useState<SearchResults>({ projects: [], hardware: [], software: [] })
+  const [dropdownOpen, setDropdownOpen] = useState(false)
+  const searchTimer = useRef<NodeJS.Timeout>(undefined)
+  const searchWrapperRef = useRef<HTMLDivElement>(null)
+
+  // Close dropdown on outside click
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (searchWrapperRef.current && !searchWrapperRef.current.contains(e.target as Node)) {
+        setDropdownOpen(false)
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => document.removeEventListener('mousedown', handleClickOutside)
+  }, [])
+
+  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const val = e.target.value
+    setSearchValue(val)
+    clearTimeout(searchTimer.current)
+    if (val.trim().length < 2) {
+      setDropdownOpen(false)
+      return
+    }
+    searchTimer.current = setTimeout(async () => {
+      const res = await fetch(`/api/search?q=${encodeURIComponent(val.trim())}`)
+      if (res.ok) {
+        const data = await res.json()
+        setSearchResults(data)
+        setDropdownOpen(true)
+      }
+    }, 300)
+  }
+
+  const navigateToResult = (path: string) => {
+    setDropdownOpen(false)
+    setSearchValue('')
+    router.push(path)
+  }
 
   const getSelectedKey = () => {
     if (pathname.startsWith('/admin')) return 'admin'
@@ -64,6 +113,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   ]
 
   const handleSearch = (value: string) => {
+    setDropdownOpen(false)
     if (value.trim()) router.push(`/projects?q=${encodeURIComponent(value.trim())}`)
   }
 
@@ -131,14 +181,99 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           lineHeight: '48px',
         }}>
           <div style={{ flex: 1 }} />
-          <Input.Search
-            placeholder="搜索项目..."
-            value={searchValue}
-            onChange={(e) => setSearchValue(e.target.value)}
-            onSearch={handleSearch}
-            style={{ width: 200 }}
-            allowClear
-          />
+          <div ref={searchWrapperRef} style={{ position: 'relative', width: 280 }}>
+            <Input
+              placeholder="搜索项目、硬件、软件..."
+              value={searchValue}
+              onChange={handleSearchChange}
+              onPressEnter={() => handleSearch(searchValue)}
+              prefix={<SearchOutlined style={{ color: '#999' }} />}
+              allowClear
+              onClear={() => { setSearchValue(''); setDropdownOpen(false) }}
+              style={{ width: '100%' }}
+            />
+            {dropdownOpen && (
+              <div style={{
+                position: 'absolute',
+                top: '100%',
+                left: 0,
+                right: 0,
+                marginTop: 4,
+                background: '#fff',
+                border: '1px solid #c8c4bc',
+                borderRadius: 6,
+                boxShadow: '0 6px 16px rgba(0,0,0,0.12)',
+                zIndex: 1050,
+                maxHeight: 420,
+                overflowY: 'auto',
+              }}>
+                {searchResults.projects.length === 0 && searchResults.hardware.length === 0 && searchResults.software.length === 0 ? (
+                  <div style={{ padding: '16px 12px', color: '#999', textAlign: 'center', fontSize: 13 }}>
+                    未找到结果
+                  </div>
+                ) : (
+                  <>
+                    {searchResults.projects.length > 0 && (
+                      <div>
+                        <div style={{ padding: '8px 12px 4px', fontSize: 12, color: '#999', fontWeight: 600 }}>
+                          <ProjectOutlined /> 项目 ({searchResults.projects.length})
+                        </div>
+                        {searchResults.projects.map((p) => (
+                          <div
+                            key={p.id}
+                            onClick={() => navigateToResult(`/projects/${p.id}`)}
+                            style={{ padding: '6px 12px', cursor: 'pointer', fontSize: 13, display: 'flex', alignItems: 'center', gap: 8 }}
+                            onMouseEnter={(e) => (e.currentTarget.style.background = '#f0f0f0')}
+                            onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
+                          >
+                            <span style={{ color: '#888', fontSize: 12, flexShrink: 0 }}>{p.projectNumber}</span>
+                            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.name}</span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    {searchResults.hardware.length > 0 && (
+                      <div>
+                        <div style={{ padding: '8px 12px 4px', fontSize: 12, color: '#999', fontWeight: 600, borderTop: searchResults.projects.length > 0 ? '1px solid #f0f0f0' : 'none' }}>
+                          <ToolOutlined /> 硬件 ({searchResults.hardware.length})
+                        </div>
+                        {searchResults.hardware.map((h) => (
+                          <div
+                            key={h.id}
+                            onClick={() => navigateToResult(`/hardware/${h.id}`)}
+                            style={{ padding: '6px 12px', cursor: 'pointer', fontSize: 13, display: 'flex', alignItems: 'center', gap: 8 }}
+                            onMouseEnter={(e) => (e.currentTarget.style.background = '#f0f0f0')}
+                            onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
+                          >
+                            <span style={{ color: '#888', fontSize: 12, flexShrink: 0 }}>{h.brand}</span>
+                            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{h.name}</span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    {searchResults.software.length > 0 && (
+                      <div>
+                        <div style={{ padding: '8px 12px 4px', fontSize: 12, color: '#999', fontWeight: 600, borderTop: (searchResults.projects.length > 0 || searchResults.hardware.length > 0) ? '1px solid #f0f0f0' : 'none' }}>
+                          <CodeOutlined /> 软件 ({searchResults.software.length})
+                        </div>
+                        {searchResults.software.map((s) => (
+                          <div
+                            key={s.id}
+                            onClick={() => navigateToResult(`/software/${s.id}`)}
+                            style={{ padding: '6px 12px', cursor: 'pointer', fontSize: 13, display: 'flex', alignItems: 'center', gap: 8 }}
+                            onMouseEnter={(e) => (e.currentTarget.style.background = '#f0f0f0')}
+                            onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
+                          >
+                            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{s.name}</span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </>
+                )}
+              </div>
+            )}
+          </div>
           {user && (
             <Dropdown menu={{ items: userMenuItems }} placement="bottomRight">
               <Button type="text" icon={<UserOutlined />} style={{ color: '#2a2a28', marginLeft: 12 }}>

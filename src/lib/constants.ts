@@ -61,6 +61,10 @@ export const TASK_PRIORITY_TAG_COLORS: Record<TaskPriority, string> = {
   LOW: 'default',
 }
 
+// ─── Engineer Order (fallback when no users in DB) ───
+
+export const DEFAULT_ENGINEER_ORDER = ['张宗义', '武永禄', '姚文瑞', '刘航', '王佐杰', '黄谦', '高红雷', '李雨辰', '任鹏飞']
+
 // ─── Risk Level ───
 
 export const RISK_LEVEL_LABELS: Record<RiskLevel, string> = {
