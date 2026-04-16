@@ -1,245 +1,245 @@
-# IQR Asset Manager — Guidebook
+# IQR Asset Manager — 使用指南
 
-This guide explains how to use the platform for day-to-day project and asset management.
+本指南说明如何使用项目共享平台进行日常的项目和资产管理。
 
-## Table of Contents
+## 目录
 
-- [Getting Started](#getting-started)
-- [Navigation](#navigation)
-- [Projects](#projects)
-- [Hardware Catalog](#hardware-catalog)
-- [Software Catalog](#software-catalog)
-- [Task / Progress Management](#task--progress-management)
-- [Weekly Reports](#weekly-reports)
-- [Phase View](#phase-view)
-- [User Management](#user-management)
-- [FAQ](#faq)
-
----
-
-## Getting Started
-
-### First Login
-
-After deployment, the system seeds a default admin account. Log in at `http://<your-host>:3000/login`.
-
-The first admin should:
-1. Log in with the seeded credentials
-2. Go to **成员管理** (User Management) to create accounts for team members
-3. Assign roles: **管理员** (Admin), **技术人员** (Editor), or **只读** (Viewer)
-
-### Roles
-
-| Role | Chinese | Permissions |
-|------|---------|------------|
-| ADMIN | 管理员 | Full access: create/edit/delete everything + manage users |
-| EDITOR | 技术人员 | Create/edit projects, hardware, software, tasks, reports |
-| VIEWER | 只读 | Read-only access to all data |
+- [首次使用](#首次使用)
+- [导航说明](#导航说明)
+- [项目管理](#项目管理)
+- [硬件目录](#硬件目录)
+- [软件目录](#软件目录)
+- [进度管理](#进度管理)
+- [周报](#周报)
+- [阶段视图](#阶段视图)
+- [成员管理](#成员管理)
+- [常见问题](#常见问题)
 
 ---
 
-## Navigation
+## 首次使用
 
-The left sidebar provides access to all modules:
+### 登录
 
-| Menu Item | Description |
-|-----------|-------------|
-| **项目共享** | Project list and management |
-| **进度管理** | Kanban-style task board |
-| **周报** | Weekly reports (project-level and personal) |
-| **硬件目录** | Hardware catalog |
-| **软件目录** | Software catalog |
-| **阶段视图** | Browse documents by project phase |
-| **成员管理** | User accounts (admin only) |
+部署完成后，系统会创建默认管理员账户。在 `http://<服务器地址>:3000/login` 页面登录。
 
-The **global search** bar in the header searches across projects, hardware, and software simultaneously.
+管理员首次登录后应：
+1. 使用默认凭据登录
+2. 进入 **成员管理** 为团队成员创建账户
+3. 分配角色
 
----
+### 角色权限
 
-## Projects
-
-### Project List
-
-- **Year sidebar**: Click a year to filter projects by their start date. Shows project count per year.
-- **Search**: Search by project number, name, client, or engineer.
-- **Status filter**: Filter by Active (进行中), Completed (已完成), Archived (已归档), or On Hold (暂停).
-
-### Creating a Project
-
-Click **新建项目** and fill in:
-- **项目编号** (required): e.g., `2025-042`
-- **项目名称** (required): e.g., `焊接机器人 V3`
-- **客户名称**, **销售负责人**: optional
-- **开始日期**, **结束日期**: optional
-
-### Project Detail Page
-
-Click any project to see its full detail. The detail page contains:
-
-#### Phase Documents (阶段文档)
-
-Documents organized by 5 project phases:
-
-| Phase | Chinese | Typical Documents |
-|-------|---------|-------------------|
-| REQUIREMENT | 项目需求对接和启动 | Proposals, requirements analysis, feasibility studies, component selection reports |
-| EXECUTION | 项目执行 | Design docs, API docs, implementation notes |
-| JOINT_TEST | 项目联合测试和内部验收 | Integration plans, test plans, test reports |
-| DEPLOYMENT | 现场部署和用户验收 | Deployment manuals, acceptance reports |
-| SUMMARY | 总结 | Project summary, lessons learned |
-
-Each document can be a link (Docmost/external URL) or an uploaded file.
-
-#### Hardware & Software Links
-
-- **关联硬件**: Link hardware items from the catalog to this project, with quantity and notes.
-- **关联软件**: Link software with a specific version pinned to the project.
+| 角色 | 英文 | 权限说明 |
+|------|------|----------|
+| 管理员 | ADMIN | 全部权限：增删改查所有数据 + 管理用户 |
+| 技术人员 | EDITOR | 创建/编辑项目、硬件、软件、任务、周报 |
+| 只读 | VIEWER | 只读访问所有数据 |
 
 ---
 
-## Hardware Catalog
+## 导航说明
 
-### Browsing
+左侧边栏提供所有模块的入口：
 
-- Search by name, brand, or model
-- Filter by category using the checkbox group
-- Click any row to see the hardware detail page
+| 菜单项 | 功能说明 |
+|--------|----------|
+| **项目共享** | 项目列表与管理 |
+| **进度管理** | 看板式任务面板 |
+| **周报** | 项目周报和个人周报 |
+| **硬件目录** | 硬件资产目录 |
+| **软件目录** | 软件资产目录 |
+| **阶段视图** | 按项目阶段浏览文档 |
+| **成员管理** | 用户账户管理（仅管理员可见） |
 
-### Adding Hardware
-
-**Manual**: Click **添加硬件** — provide name, brand, model, category, specifications, and datasheet/manual URLs.
-
-**Excel Import**: Click **导入 Excel** — upload an `.xlsx` file with a sheet named "物料价格表" containing columns: 物料类型, 供应商, 物料型号.
-
-### Hardware Detail Page
-
-- **Basic Info**: Name, brand, model, category, specifications
-- **Documents**: Upload datasheets, manuals, or link external docs
-- **Drivers**: Upload driver packages or link GitHub repos (with version tracking)
-- **Compatible Software**: Shows software versions tested with this hardware
-- **Used in Projects**: Lists all projects using this hardware
-
-### Category Management
-
-Click **管理分类** to add, rename, or delete hardware categories. Categories are created automatically during Excel import.
+顶部的 **全局搜索栏** 可同时搜索项目、硬件和软件。
 
 ---
 
-## Software Catalog
+## 项目管理
 
-### Category Cards
+### 项目列表
 
-The software page starts with a card grid showing all categories (color-coded). Click a category to see its software list.
+- **年份侧边栏**：点击年份按开始日期筛选项目，显示每年项目数量。
+- **搜索**：按项目编号、名称、客户或工程师搜索。
+- **状态筛选**：进行中、已完成、已归档、暂停。
 
-### Adding Software
+### 新建项目
 
-Click **添加软件** — provide name, category, description, and GitHub URL.
+点击 **新建项目** 按钮，填写：
+- **项目编号**（必填）：如 `2025-042`
+- **项目名称**（必填）：如 `焊接机器人 V3`
+- **客户名称**、**销售负责人**：选填
+- **开始日期**、**结束日期**：选填
 
-### Software Detail Page
+### 项目详情
 
-- **Version History**: Add new versions with version number, release date, release notes, and changelog. Tag GitHub releases.
-- **Documents**: Upload or link documentation per software.
-- **Compatible Hardware**: Shows which hardware has been tested with which version.
-- **Used in Projects**: Lists projects and their pinned version.
+点击任意项目进入详情页，包含以下内容：
 
-### Category Management
+#### 阶段文档
 
-Click **管理分类** to add categories with custom colors, rename, or delete.
+文档按 5 个项目阶段组织：
 
----
+| 阶段 | 说明 | 典型文档 |
+|------|------|----------|
+| 项目需求对接和启动 | 项目前期 | 方案设计书、需求分析、可行性报告、选型报告 |
+| 项目执行 | 开发实施 | 算法设计文档、接口文档、实施记录 |
+| 项目联合测试和内部验收 | 测试验证 | 联调方案、测试方案、测试报告 |
+| 现场部署和用户验收 | 交付部署 | 部署手册、验收报告 |
+| 总结 | 项目收尾 | 项目总结、经验教训 |
 
-## Task / Progress Management
+每个文档可以是链接（Docmost/外部 URL）或上传的文件。
 
-### Kanban Board
+#### 关联硬件与软件
 
-The progress page shows a **Kanban board** with configurable stages (columns). Tasks are displayed as cards that can be dragged between stages.
-
-### View Modes
-
-- **Board view**: Drag-and-drop Kanban columns
-- **List view**: Table with sorting and filtering
-
-### Tasks
-
-Each task has:
-- **Title and description**
-- **Priority**: 紧急 (Urgent), 高 (High), 中 (Medium), 低 (Low)
-- **Assignee**: Team member responsible
-- **Progress**: 0–100% slider
-- **Dates**: Start and end date
-- **Subtasks**: Nested child tasks
-- **Dependencies**: Link predecessor tasks
-- **Attachments**: Upload files or link phase documents
-
-### Stage Management
-
-Click the settings icon to configure Kanban stages:
-- Add/rename/delete stages
-- Set custom colors
-- Mark a stage as "final" (completed tasks)
-- Reorder by drag
-
-### Filtering
-
-Filter tasks by project, assignee, or priority.
+- **关联硬件**：从硬件目录中选取硬件关联到项目，可设置数量和备注。
+- **关联软件**：从软件目录中选取软件，并锁定到特定版本。
 
 ---
 
-## Weekly Reports
+## 硬件目录
 
-### Project Weekly Report (项目周报)
+### 浏览
 
-Auto-generated from task activity and phase document changes.
+- 按名称、品牌或型号搜索
+- 使用分类复选框进行筛选
+- 点击任意行进入硬件详情页
 
-Each report covers one week and lists all active projects with:
-- **本周工作** (This week's work): auto-collected from completed tasks + manual additions
-- **下周计划** (Next week's plan): auto-collected from upcoming tasks + manual additions
-- **风险等级**: Normal (正常) / Warning (警告) / Critical (严重)
+### 添加硬件
 
-Navigate between weeks using the arrow buttons. Click **生成/更新** to refresh data.
+**手动添加**：点击 **添加硬件** — 填写名称、品牌、型号、分类、规格参数、数据手册/说明书链接。
 
-### Personal Weekly Report (个人周报)
+**Excel 导入**：点击 **导入 Excel** — 上传包含 "物料价格表" Sheet 的 `.xlsx` 文件，需要包含列：物料类型、供应商、物料型号。
 
-Per-engineer reports with:
-- **上周回顾** (Last week review): What was done
-- **本周计划** (This week plan): What's planned
-- **备注** (Notes): Additional comments
+### 硬件详情页
 
----
+- **基本信息**：名称、品牌、型号、分类、规格参数
+- **文档**：上传数据手册、说明书，或添加外部链接
+- **驱动**：上传驱动安装包或链接 GitHub 仓库（支持版本记录）
+- **兼容软件**：显示与该硬件测试过的软件版本
+- **使用项目**：列出所有使用该硬件的项目
 
-## Phase View
+### 分类管理
 
-The **阶段视图** menu expands to show all 5 phases. Click a phase to see all documents across all projects for that phase. Useful for cross-project reviews (e.g., seeing all test reports across projects).
-
----
-
-## User Management
-
-*Admin only.* Access via **成员管理** in the sidebar.
-
-- Create new user accounts (name, email, password, role)
-- Edit existing users
-- Delete users
-- Email domain is restricted to the configured company domain
+点击 **管理分类** 可添加、重命名或删除硬件分类。导入 Excel 时会自动创建新分类。
 
 ---
 
-## FAQ
+## 软件目录
 
-**Q: How do I reset a forgotten password?**
-A: Ask an admin to reset it via the User Management page.
+### 分类卡片
 
-**Q: Can I export data?**
-A: Hardware can be imported from Excel. Export features are planned for future releases.
+软件页首页以彩色卡片网格展示所有分类。点击分类进入该类别的软件列表。
 
-**Q: Where are uploaded files stored?**
-A: In the `public/uploads/` directory on the server.
+### 添加软件
 
-**Q: How do I back up the database?**
-A: Use `pg_dump` on the PostgreSQL database:
+点击 **添加软件** — 填写名称、分类、描述和 GitHub 链接。
+
+### 软件详情页
+
+- **版本历史**：添加新版本，包含版本号、发布日期、发布说明和更新日志。可标记 GitHub Tag。
+- **文档**：上传或链接文档。
+- **兼容硬件**：显示已测试的硬件及对应版本。
+- **使用项目**：列出项目及其锁定的版本。
+
+### 分类管理
+
+点击 **管理分类** 可添加自定义颜色的分类、重命名或删除。
+
+---
+
+## 进度管理
+
+### 看板面板
+
+进度页面以 **看板** 形式展示可配置的阶段（列），任务以卡片形式展示，支持拖拽移动到不同阶段。
+
+### 视图模式
+
+- **看板视图**：拖拽式看板列
+- **列表视图**：表格形式，支持排序和筛选
+
+### 任务属性
+
+每个任务包含：
+- **标题和描述**
+- **优先级**：紧急、高、中、低
+- **负责人**：团队成员
+- **进度**：0–100% 滑块
+- **日期**：开始日期和结束日期
+- **子任务**：嵌套的子任务
+- **依赖关系**：链接前置任务
+- **附件**：上传文件或关联阶段文档
+
+### 阶段配置
+
+点击设置图标配置看板阶段：
+- 添加/重命名/删除阶段
+- 设置自定义颜色
+- 标记为"完成"阶段
+- 拖拽排序
+
+### 筛选
+
+支持按项目、负责人或优先级筛选任务。
+
+---
+
+## 周报
+
+### 项目周报
+
+从任务活动和阶段文档变更自动生成。
+
+每份周报覆盖一周，列出所有活跃项目：
+- **本周工作**：从已完成任务自动采集 + 手动补充
+- **下周计划**：从即将到来的任务自动采集 + 手动补充
+- **风险等级**：正常 / 警告 / 严重
+
+使用箭头按钮在周之间导航。点击 **生成/更新** 刷新数据。
+
+### 个人周报
+
+按工程师的个人周报：
+- **上周回顾**：完成了什么
+- **本周计划**：计划做什么
+- **备注**：补充说明
+
+---
+
+## 阶段视图
+
+侧边栏 **阶段视图** 菜单展开显示 5 个阶段。点击阶段可查看所有项目在该阶段的文档。适用于跨项目评审（例如查看所有项目的测试报告）。
+
+---
+
+## 成员管理
+
+*仅管理员可用。* 通过侧边栏 **成员管理** 进入。
+
+- 创建新用户（姓名、邮箱、密码、角色）
+- 编辑现有用户
+- 删除用户
+- 邮箱域名限制为公司配置的域名
+
+---
+
+## 常见问题
+
+**问：忘记密码怎么办？**
+答：请联系管理员通过成员管理页面重置密码。
+
+**问：可以导出数据吗？**
+答：硬件支持 Excel 导入。导出功能计划在后续版本中实现。
+
+**问：上传的文件存储在哪里？**
+答：存储在服务器的 `public/uploads/` 目录。
+
+**问：如何备份数据库？**
+答：使用 PostgreSQL 的 `pg_dump` 命令：
 ```bash
 pg_dump -U postgres iqr_asset_manager > backup.sql
 ```
 
-**Q: Can I change the Kanban stages?**
-A: Yes, click the settings icon on the progress page to add, rename, reorder, or delete stages.
+**问：可以修改看板阶段吗？**
+答：可以。在进度页面点击设置图标，即可添加、重命名、排序或删除阶段。

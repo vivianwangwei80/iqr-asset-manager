@@ -1,121 +1,121 @@
 # IQR Asset Manager (项目共享平台)
 
-Internal project and asset management platform for robotics/automation engineering teams. Track engineering projects, hardware catalogs, software catalogs, task progress, and weekly reports in one place.
+面向机器人/自动化工程团队的内部项目资产管理平台。在一个系统中管理工程项目、硬件目录、软件目录、任务进度和周报。
 
-## Features
+## 功能概览
 
-- **Project Management** — Create, search, and filter projects by year/status. Each project tracks phase documents (Requirement → Execution → Joint Test → Deployment → Summary), linked hardware, and linked software.
-- **Hardware Catalog** — Maintain a shared hardware library with brand, model, specifications, datasheets, drivers, and documents. Import from Excel. Category management with filtering.
-- **Software Catalog** — Organize software by category (color-coded cards). Track versions, changelogs, GitHub links, and per-project version pinning.
-- **Task / Progress Management** — Kanban-style task board with drag-and-drop (dnd-kit). Subtasks, dependencies, attachments, priority levels, assignees, and progress tracking. Configurable stages.
-- **Weekly Reports** — Auto-generated project-level weekly reports with risk indicators. Personal weekly reports per engineer (last week review + this week plan).
-- **Global Search** — Real-time search across projects, hardware, and software from the header.
-- **Auth & Roles** — JWT-based authentication (ADMIN / EDITOR / VIEWER). Login rate limiting.
+- **项目管理** — 按年份/状态搜索和筛选项目。每个项目跟踪阶段文档（需求→执行→联调→部署→总结）、关联硬件和关联软件。
+- **硬件目录** — 共享硬件库，记录品牌、型号、规格参数、数据手册、驱动和文档。支持 Excel 批量导入。分类管理与筛选。
+- **软件目录** — 按分类（彩色卡片）组织软件。跟踪版本、更新日志、GitHub 链接，以及项目级版本锁定。
+- **进度管理** — 看板式任务面板，支持拖拽排序（dnd-kit）。子任务、依赖关系、附件、优先级、负责人和进度跟踪。可自定义阶段。
+- **周报** — 自动生成项目级周报（含风险指标）。个人周报（上周回顾 + 本周计划）。
+- **全局搜索** — 在顶部搜索栏实时搜索项目、硬件和软件。
+- **认证与权限** — 基于 JWT 的认证（管理员 / 技术人员 / 只读）。登录频率限制。
 
-## Tech Stack
+## 技术栈
 
-| Layer | Technology |
-|-------|-----------|
-| Framework | Next.js 16 (App Router) + React 19 |
-| Language | TypeScript 5 |
+| 层级 | 技术 |
+|------|------|
+| 框架 | Next.js 16 (App Router) + React 19 |
+| 语言 | TypeScript 5 |
 | UI | Ant Design 6 + Tailwind CSS 4 |
 | ORM | Prisma 7 (driver adapter: `@prisma/adapter-pg`) |
-| Database | PostgreSQL 16 |
-| Validation | Zod 4 |
-| Auth | bcryptjs + jose (JWT) |
-| Drag & Drop | dnd-kit |
-| Containerization | Docker + Docker Compose |
+| 数据库 | PostgreSQL 16 |
+| 校验 | Zod 4 |
+| 认证 | bcryptjs + jose (JWT) |
+| 拖拽 | dnd-kit |
+| 容器化 | Docker + Docker Compose |
 
-## Quick Start
+## 快速开始
 
-### Docker (recommended)
+### Docker（推荐）
 
 ```bash
 docker compose up
 ```
 
-This starts PostgreSQL and the app. Visit http://localhost:3000.
+自动启动 PostgreSQL 和应用。访问 http://localhost:3000。
 
-### Local Development
+### 本地开发
 
-**Prerequisites:** Node.js 20+, PostgreSQL 16+
+**前置条件：** Node.js 20+、PostgreSQL 16+
 
 ```bash
-# 1. Install dependencies
+# 1. 安装依赖
 npm install
 
-# 2. Configure environment
+# 2. 配置环境变量
 cp .env.example .env
-# Edit .env with your DATABASE_URL and JWT_SECRET
+# 编辑 .env，填写 DATABASE_URL 和 JWT_SECRET
 
-# 3. Set up database
-npm run db:push      # Push schema to database
-npm run db:seed      # Seed sample data (optional)
+# 3. 初始化数据库
+npm run db:push      # 将 schema 推送到数据库
+npm run db:seed      # 导入示例数据（可选）
 
-# 4. Start dev server
+# 4. 启动开发服务器
 npm run dev          # http://localhost:3000
 ```
 
-### Available Scripts
+### 可用命令
 
-| Command | Description |
-|---------|-------------|
-| `npm run dev` | Start dev server (0.0.0.0:3000) |
-| `npm run build` | Production build |
-| `npm run start` | Start production server |
-| `npm run lint` | Run ESLint |
-| `npm run db:generate` | Regenerate Prisma client |
-| `npm run db:migrate` | Create and apply migrations |
-| `npm run db:push` | Push schema to DB (no migration) |
-| `npm run db:seed` | Seed database with sample data |
+| 命令 | 说明 |
+|------|------|
+| `npm run dev` | 启动开发服务器 (0.0.0.0:3000) |
+| `npm run build` | 生产环境构建 |
+| `npm run start` | 启动生产服务器 |
+| `npm run lint` | 运行 ESLint |
+| `npm run db:generate` | 重新生成 Prisma 客户端 |
+| `npm run db:migrate` | 创建并执行迁移 |
+| `npm run db:push` | 推送 schema 到数据库（无迁移文件） |
+| `npm run db:seed` | 导入示例数据 |
 
-## Environment Variables
+## 环境变量
 
-| Variable | Description | Example |
-|----------|-------------|---------|
-| `DATABASE_URL` | PostgreSQL connection string | `postgresql://postgres:postgres@localhost:5432/iqr_asset_manager` |
-| `JWT_SECRET` | Secret for signing JWT tokens | (generate a random 32-byte base64 string) |
+| 变量 | 说明 | 示例 |
+|------|------|------|
+| `DATABASE_URL` | PostgreSQL 连接字符串 | `postgresql://postgres:postgres@localhost:5432/iqr_asset_manager` |
+| `JWT_SECRET` | JWT 签名密钥 | （生成一个随机的 32 字节 base64 字符串） |
 
-## Project Structure
+## 项目结构
 
 ```
 src/
 ├── app/
-│   ├── api/              # REST API routes (Next.js route handlers)
-│   │   ├── auth/         # Login, logout, current user
-│   │   ├── projects/     # CRUD + nested hardware/software/documents
-│   │   ├── hardware/     # CRUD + import + nested documents/drivers
-│   │   ├── software/     # CRUD + nested versions/documents
-│   │   ├── tasks/        # CRUD + batch + reorder + attachments
-│   │   ├── reports/      # Weekly + personal reports
-│   │   ├── search/       # Global search
-│   │   └── upload/       # File upload
-│   ├── projects/         # Project list + detail pages
-│   ├── hardware/         # Hardware list + detail pages
-│   ├── software/         # Software category cards + list + detail
-│   ├── progress/         # Kanban task board
-│   ├── reports/          # Weekly report + personal report pages
-│   ├── phases/           # Phase-based document view
-│   ├── admin/            # User management (admin only)
-│   └── login/            # Login page
+│   ├── api/              # REST API 路由 (Next.js route handlers)
+│   │   ├── auth/         # 登录、登出、当前用户
+│   │   ├── projects/     # 项目 CRUD + 嵌套硬件/软件/文档
+│   │   ├── hardware/     # 硬件 CRUD + 导入 + 嵌套文档/驱动
+│   │   ├── software/     # 软件 CRUD + 嵌套版本/文档
+│   │   ├── tasks/        # 任务 CRUD + 批量操作 + 排序 + 附件
+│   │   ├── reports/      # 项目周报 + 个人周报
+│   │   ├── search/       # 全局搜索
+│   │   └── upload/       # 文件上传
+│   ├── projects/         # 项目列表 + 详情页
+│   ├── hardware/         # 硬件列表 + 详情页
+│   ├── software/         # 软件分类卡片 + 列表 + 详情页
+│   ├── progress/         # 看板任务面板
+│   ├── reports/          # 周报页面
+│   ├── phases/           # 阶段视图
+│   ├── admin/            # 成员管理（仅管理员）
+│   └── login/            # 登录页
 ├── components/
-│   ├── layout/           # AppLayout (sidebar + header + search)
-│   └── projects/         # Project detail sub-components
+│   ├── layout/           # AppLayout（侧边栏 + 顶栏 + 搜索）
+│   └── projects/         # 项目详情子组件
 ├── lib/
-│   ├── prisma.ts         # Prisma client singleton
-│   ├── auth.ts           # JWT auth utilities
-│   ├── auth-context.tsx  # React auth context
-│   ├── validators.ts     # Zod validation schemas
-│   ├── constants.ts      # Enum labels (Chinese) + colors
-│   └── hooks/            # Shared React hooks
-└── generated/prisma/     # Auto-generated Prisma client (git-ignored)
+│   ├── prisma.ts         # Prisma 客户端单例
+│   ├── auth.ts           # JWT 认证工具
+│   ├── auth-context.tsx  # React 认证上下文
+│   ├── validators.ts     # Zod 校验 schema
+│   ├── constants.ts      # 枚举中文标签 + 颜色
+│   └── hooks/            # 共享 React hooks
+└── generated/prisma/     # 自动生成的 Prisma 客户端（已 git 忽略）
 
 prisma/
-├── schema.prisma         # Database schema (21 models)
-└── seed.ts               # Sample data seeder
+├── schema.prisma         # 数据库 schema（21 个模型）
+└── seed.ts               # 示例数据导入脚本
 ```
 
-## Data Model
+## 数据模型
 
 ```
 Project ──< ProjectHardware >── Hardware
@@ -124,18 +124,18 @@ Project ──< ProjectHardware >── Hardware
    │                              │              │
    ├──< ProjectPhaseDocument      ├──< SoftwareDocument
    │                              ├──< HardwareDocument
-   ├──< Task (self-referential)   ├──< HardwareDriver
+   ├──< Task（支持子任务）         ├──< HardwareDriver
    │     ├──< TaskAttachment      └──< HardwareSoftware >── SoftwareVersion
    │     └──< TaskDependency
    │
    └──< WeeklyReportItem >── WeeklyReport
 
-PersonalWeeklyReport (standalone, per engineer per week)
-User (ADMIN / EDITOR / VIEWER)
-TaskStage (configurable Kanban columns)
+PersonalWeeklyReport（独立，按工程师按周）
+User（管理员 / 技术人员 / 只读）
+TaskStage（可配置的看板列）
 HardwareCategory / SoftwareCategory
 ```
 
-## License
+## 许可证
 
-Proprietary. Internal use only.
+专有软件，仅限内部使用。
