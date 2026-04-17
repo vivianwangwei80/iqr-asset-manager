@@ -1,6 +1,7 @@
 'use client'
 
-import React, { useState, useEffect, useCallback } from 'react'
+import React, { useState, useEffect, useCallback, useRef } from 'react'
+import { useSearchParams } from 'next/navigation'
 import {
   Card, Button, Tag, Empty, Spin, Space, Input, Timeline,
   message, Alert, Statistic, Row, Col, Segmented, Modal,
@@ -565,9 +566,33 @@ function PersonalReportRow({ report, onUpdate, isCurrentWeek }: { report: Person
 // ─── Main Page ───
 // ═══════════════════════════════════════
 export default function ReportsPage() {
+  const searchParams = useSearchParams()
+  const urlWeek = searchParams.get('week')
+  const urlTab = searchParams.get('tab')
+  const urlEngineer = searchParams.get('engineer')
+
   // Selected week: null = calendar view, Date = report view for that week
   const [selectedWeek, setSelectedWeek] = useState<Date | null>(null)
   const [reportType, setReportType] = useState<string>('company')
+
+  // Track target engineer for auto-scroll
+  const targetEngineerRef = useRef<string | null>(null)
+  const engineerScrolledRef = useRef(false)
+
+  // Sync state from URL params (runs on every navigation)
+  useEffect(() => {
+    if (urlWeek) {
+      const d = new Date(urlWeek)
+      if (!isNaN(d.getTime())) setSelectedWeek(getMonday(d))
+    }
+    if (urlTab === 'personal' || urlTab === 'company' || urlTab === 'history') {
+      setReportType(urlTab)
+    }
+    if (urlEngineer) {
+      targetEngineerRef.current = urlEngineer
+      engineerScrolledRef.current = false
+    }
+  }, [urlWeek, urlTab, urlEngineer])
 
   // Company reports (all)
   const [allReports, setAllReports] = useState<WeeklyReport[]>([])
@@ -697,9 +722,9 @@ export default function ReportsPage() {
   }
 
   const searchProjectHistory = async () => {
-    if (!projectNumber.trim()) { message.warning('请输入项目编号'); return }
+    if (!projectNumber.trim()) { message.warning('请输入项目编号或名称'); return }
     setHistoryLoading(true)
-    const res = await fetch(`/api/reports/project?projectNumber=${encodeURIComponent(projectNumber.trim())}`)
+    const res = await fetch(`/api/reports/project?keyword=${encodeURIComponent(projectNumber.trim())}`)
     if (res.ok) {
       const data = await res.json()
       setHistoryProject(data.project); setHistoryItems(data.items)
@@ -897,8 +922,20 @@ export default function ReportsPage() {
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
               {personalReports.map((report) => (
-                <PersonalReportRow key={report.id} report={report} isCurrentWeek={!!isCurrentWeek}
-                  onUpdate={() => { if (selectedWeek) fetchPersonalReports(selectedWeek) }} />
+                <div key={report.id} id={`personal-report-${report.engineerName}`}
+                  style={targetEngineerRef.current === report.engineerName && !engineerScrolledRef.current ? { outline: '2px solid #1677ff', outlineOffset: 4, borderRadius: 8, transition: 'outline 2s ease-out' } : undefined}
+                  ref={el => {
+                    if (el && targetEngineerRef.current === report.engineerName && !engineerScrolledRef.current) {
+                      engineerScrolledRef.current = true
+                      setTimeout(() => {
+                        el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                        setTimeout(() => { el.style.outline = 'none' }, 3000)
+                      }, 300)
+                    }
+                  }}>
+                  <PersonalReportRow report={report} isCurrentWeek={!!isCurrentWeek}
+                    onUpdate={() => { if (selectedWeek) fetchPersonalReports(selectedWeek) }} />
+                </div>
               ))}
             </div>
           </div>
@@ -910,8 +947,8 @@ export default function ReportsPage() {
         <div>
           <Card style={{ marginBottom: 20 }}>
             <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-              <span style={{ fontWeight: 600, whiteSpace: 'nowrap' }}><SearchOutlined /> 输入项目编号：</span>
-              <Input placeholder="例如：2025-042" value={projectNumber}
+              <span style={{ fontWeight: 600, whiteSpace: 'nowrap' }}><SearchOutlined /> 搜索项目：</span>
+              <Input placeholder="输入项目编号或名称，如：9417、清华大学" value={projectNumber}
                 onChange={(e) => setProjectNumber(e.target.value)} onPressEnter={searchProjectHistory}
                 style={{ maxWidth: 300 }} allowClear />
               <Button type="primary" icon={<SearchOutlined />} onClick={searchProjectHistory} loading={historyLoading}>查询</Button>
@@ -973,7 +1010,7 @@ export default function ReportsPage() {
             </div>
           ) : (
             <Empty image={<HistoryOutlined style={{ fontSize: 64, color: '#d9d9d9' }} />}
-              description="输入项目编号，回顾项目历史周报和风险记录" style={{ marginTop: 60 }} />
+              description="输入项目编号或名称，回顾项目历史周报和风险记录" style={{ marginTop: 60 }} />
           )}
         </div>
       )}

@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useState, useRef, useEffect } from 'react'
-import { Layout, Menu, Input, Dropdown, Button, Tag } from 'antd'
+import { Layout, Menu, Input, Dropdown, Button, Tag, Modal, Form, message } from 'antd'
 import {
   ProjectOutlined,
   ToolOutlined,
@@ -13,6 +13,7 @@ import {
   LogoutOutlined,
   TeamOutlined,
   SearchOutlined,
+  LockOutlined,
 } from '@ant-design/icons'
 import { useRouter, usePathname } from 'next/navigation'
 import { PHASE_LABELS } from '@/lib/constants'
@@ -117,15 +118,38 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     if (value.trim()) router.push(`/projects?q=${encodeURIComponent(value.trim())}`)
   }
 
+  const [changePwdOpen, setChangePwdOpen] = useState(false)
+  const [changePwdLoading, setChangePwdLoading] = useState(false)
+  const [pwdForm] = Form.useForm()
+
   const handleLogout = async () => {
     await fetch('/api/auth/logout', { method: 'POST' })
     router.push('/login')
     router.refresh()
   }
 
+  const handleChangePassword = async (values: { currentPassword: string; newPassword: string }) => {
+    setChangePwdLoading(true)
+    const res = await fetch('/api/auth/change-password', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(values),
+    })
+    const data = await res.json()
+    if (res.ok) {
+      message.success('密码修改成功')
+      setChangePwdOpen(false)
+      pwdForm.resetFields()
+    } else {
+      message.error(data.error || '修改失败')
+    }
+    setChangePwdLoading(false)
+  }
+
   const userMenuItems = [
     { key: 'role', label: <span>{user?.email} <Tag color={ROLE_COLORS[user?.role || '']}>{ROLE_LABELS[user?.role || '']}</Tag></span>, disabled: true },
     { type: 'divider' as const },
+    { key: 'changePwd', icon: <LockOutlined />, label: '修改密码', onClick: () => setChangePwdOpen(true) },
     { key: 'logout', icon: <LogoutOutlined />, label: '退出登录', onClick: handleLogout },
   ]
 
@@ -286,6 +310,40 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <div style={{ maxWidth: 1400, margin: '0 auto' }}>{children}</div>
         </Content>
       </Layout>
+
+      <Modal
+        title="修改密码"
+        open={changePwdOpen}
+        onCancel={() => { setChangePwdOpen(false); pwdForm.resetFields() }}
+        footer={null}
+      >
+        <Form form={pwdForm} layout="vertical" onFinish={handleChangePassword} style={{ marginTop: 16 }}>
+          <Form.Item name="currentPassword" label="当前密码" rules={[{ required: true, message: '请输入当前密码' }]}>
+            <Input.Password placeholder="请输入当前密码" />
+          </Form.Item>
+          <Form.Item name="newPassword" label="新密码" rules={[
+            { required: true, message: '请输入新密码' },
+            { min: 6, message: '密码至少6个字符' },
+          ]}>
+            <Input.Password placeholder="请输入新密码（至少6位）" />
+          </Form.Item>
+          <Form.Item name="confirmPassword" label="确认新密码" dependencies={['newPassword']} rules={[
+            { required: true, message: '请确认新密码' },
+            ({ getFieldValue }) => ({
+              validator(_, value) {
+                if (!value || getFieldValue('newPassword') === value) return Promise.resolve()
+                return Promise.reject(new Error('两次输入的密码不一致'))
+              },
+            }),
+          ]}>
+            <Input.Password placeholder="请再次输入新密码" />
+          </Form.Item>
+          <Form.Item style={{ marginBottom: 0, textAlign: 'right' }}>
+            <Button onClick={() => { setChangePwdOpen(false); pwdForm.resetFields() }} style={{ marginRight: 8 }}>取消</Button>
+            <Button type="primary" htmlType="submit" loading={changePwdLoading}>确认修改</Button>
+          </Form.Item>
+        </Form>
+      </Modal>
     </Layout>
   )
 }
